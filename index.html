@@ -40,7 +40,7 @@
 
 <p>That leaves a deeper question unanswered: <strong>not just <em>whether</em> vision and language models converge, but <em>across how many dimensions</em> — and what happens to the rest?</strong></p>
 
-<p>To measure this without distorting geometry, we limit ourselves to the strictest meaningful group: Si(n) - the group of similarity transforms in R^n, 
+<p>To measure this without distorting geometry, we limit ourselves to the strictest meaningful group: Sim(n) - the group of similarity transforms in R^n, 
   using <strong>similarity-invariant Generalized Procrustes Analysis (GPA)</strong> — a mean shift, a single global scale, and one rigid orthogonal rotation per encoder, leaving every internal angle and distance ratio untouched. The lovely paper <a href="https://arxiv.org/abs/2602.06205"><em>Multi-Way Representation Alignment</em></a> (2026) inspired us to use GPA.</p>
 
 <p>Once GPA places every encoder into a single shared coordinate frame — ordered by the variance of their average (consensus) embedding — we no longer have to treat the representation as an undifferentiated 1,000+-dimensional block. Instead, we can inspect the spectrum dimension by dimension: comparing what happens in the <strong>most strongly correlated leading dimensions</strong> against the <strong>less correlated higher dimensions</strong>. Slicing this shared frame into orthogonal <strong>dimension intervals</strong> (<code>0:4</code> through <code>256:512</code>) exposes a sharp two-regime structure: a <strong>compact, low-dimensional Platonic core</strong> where independent vision and text models show strong convergence, surrounded by a <strong>high-dimensional shell</strong> where cross-modal (and eventually within-mode) convergence fades, then disappears.</p>
