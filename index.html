@@ -148,11 +148,28 @@
 
 <p>To check alignment from a purely local, non-linear angle — with <strong>zero per-cell fitting</strong> and <strong>zero width asymmetry</strong> across unequal dimension intervals — we compare the same 6 models directly pairwise (15 pairs, matching Figures 1a and 1b) using <strong>Rank-Biased Overlap</strong> (<a href="https://codalism.com/research/papers/wmz10_tois.pdf">Webber et al., 2010</a>), and then track accumulated RBO across all 12 models against their leave-one-out GPA consensus.</p>
 
-<p><strong>Mathematical definition:</strong> For each held-out scene, rank its top-<code>K</code> nearest neighbors inside Model A's dimension interval (list <code>S</code>) and inside Model B's dimension interval (list <code>T</code>), excluding itself. At each prefix depth <code>d = 1, …, K</code>, let <code>A_d = |S_{1:d} ∩ T_{1:d}| / d</code> be the fraction of shared neighbors in the top <code>d</code>. Given persistence parameter <code>p ∈ (0, 1)</code>, finite-depth normalized RBO is:</p>
+<p><strong>Mathematical definition:</strong> For each held-out scene, rank its top-<em>K</em> nearest neighbors inside Model A's dimension interval (list <em>S</em>) and inside Model B's dimension interval (list <em>T</em>), excluding itself. At each prefix depth <em>d</em> = 1, …, <em>K</em>, let <em>A<sub>d</sub></em> = |<em>S</em><sub>1:<em>d</em></sub> ∩ <em>T</em><sub>1:<em>d</em></sub>| / <em>d</em> be the fraction of shared neighbors in the top <em>d</em>. Given persistence parameter <em>p</em> ∈ (0, 1), finite-depth normalized RBO is:</p>
 
-<p style="text-align: center; font-family: 'SF Mono', Menlo, monospace; font-size: 15.5px; background: #f8fafc; padding: 10px 14px; border-radius: 6px; border: 1px solid #e5e7eb;">
-  RBO_p(S, T) = [(1 − p) / (1 − p^K)] · Σ_{d=1..K} p^{d−1} · A_d
-</p>
+<div style="text-align: center; font-size: 19px; background: #f8fafc; padding: 14px 16px; border-radius: 6px; border: 1px solid #e5e7eb; margin: 16px 0; overflow-x: auto;">
+  <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+    <mrow>
+      <msub><mi mathvariant="normal">RBO</mi><mi>p</mi></msub>
+      <mo>(</mo><mi>S</mi><mo>,</mo><mi>T</mi><mo>)</mo>
+      <mo>=</mo>
+      <mfrac>
+        <mrow><mn>1</mn><mo>&#x2212;</mo><mi>p</mi></mrow>
+        <mrow><mn>1</mn><mo>&#x2212;</mo><msup><mi>p</mi><mi>K</mi></msup></mrow>
+      </mfrac>
+      <munderover>
+        <mo>&#x2211;</mo>
+        <mrow><mi>d</mi><mo>=</mo><mn>1</mn></mrow>
+        <mi>K</mi>
+      </munderover>
+      <msup><mi>p</mi><mrow><mi>d</mi><mo>&#x2212;</mo><mn>1</mn></mrow></msup>
+      <msub><mi>A</mi><mi>d</mi></msub>
+    </mrow>
+  </math>
+</div>
 
 <p>averaged across all <code>N = 5,000</code> held-out scenes (we use <code>p = 0.95, K = 100</code>).</p>
 
@@ -173,7 +190,7 @@
   <figcaption>Figure 2d. Accumulated dimension intervals (<code>0:4 → 0:512</code>): neighborhood RBO (<code>p = 0.95</code>, top-100, held-out <code>N = 5,000</code>) vs. leave-one-out consensus across all 12 models on MS COCO and PlanetScope.</figcaption>
 </figure>
 
-<p><strong>What these cleanest-yet plots show:</strong></p>
+<p><strong>What these local nearest-neighbor plots show:</strong></p>
 <ul>
   <li><strong>The ghost in the shell (bright lower-right in <code>T ↔ T</code> and <code>I ↔ I</code>):</strong> In Figures 2b and 2c, the bright lower-right (higher-dimension) diagonal in the within-modality panels (especially <code>So400M(T) ↔ EG2(T)*</code> and <code>DINOv2-L(I) ↔ ConvNeXt-L(I)*</code>) is <em>the ghost in the shell</em> — genuine, modality-specific fine-scale neighborhood consistency (fine lexical detail in text; fine visual texture in vision) that independent encoders of the same modality still agree on, and that is absent from the cross-modal (<code>V ↔ T</code>) plots.</li>
   <li><strong>Null controls vanish completely:</strong> Even <code>RandViT-L</code> and <code>Raw 16×16</code> — which carried weak coarse color/brightness correlation in <code>0:4</code> under median cosine — collapse flat onto the floor under RBO (<code>0.006–0.011</code> on MS COCO; <code>0.014–0.037</code> on PlanetScope), leaving a 10×–30× gap below every trained encoder.</li>
