@@ -152,18 +152,18 @@
   RBO_p(S, T) = [(1 − p) / (1 − p^K)] · Σ_{d=1..K} p^{d−1} · A_d
 </p>
 
-<p>averaged across all <code>N = 2,000</code> held-out scenes (we use <code>p = 0.95, K = 100</code>).</p>
+<p>averaged across all <code>N = 5,000</code> held-out scenes for the pairwise heatmaps (<code>N = 2,000</code> for the 12-model cumulative curves; we use <code>p = 0.95, K = 100</code>).</p>
 
 <p><strong>In plain English (for <code>p = 0.95</code>):</strong> Imagine walking down both nearest-neighbor lists one rank at a time, flipping a biased coin at each step with a 95% chance of continuing and a 5% chance of stopping — an average walk of <code>1 / (1 − 0.95) = 20</code> neighbors. <strong>RBO is the expected fraction of shared neighbors at the depth where you stop</strong> (<code>1.0</code> for identical rankings, <code>&lt; 0.01</code> for random lists). Agreeing on #1–#5 neighbors counts far more than agreeing on #80–#90, and there is no brittle cutoff cliff at a single <code>k</code>.</p>
 
 <figure>
   <img src="assets/10_fig2b_rbo_coco.png" />
-  <figcaption>Figure 2b. MS COCO 10k — 6-model showcase (15 pairs): 10×10 dimension-interval pairwise RBO (<code>p = 0.95</code>, top-100, held-out <code>N = 2,000</code>).</figcaption>
+  <figcaption>Figure 2b. MS COCO 10k — 6-model showcase (15 pairs): 10×10 dimension-interval pairwise RBO (<code>p = 0.95</code>, top-100, held-out <code>N = 5,000</code>).</figcaption>
 </figure>
 
 <figure>
   <img src="assets/11_fig2c_rbo_planetscope.png" />
-  <figcaption>Figure 2c. PlanetScope 10k — 6-model showcase (15 pairs): 10×10 dimension-interval pairwise RBO (<code>p = 0.95</code>, top-100, held-out <code>N = 2,000</code>).</figcaption>
+  <figcaption>Figure 2c. PlanetScope 10k — 6-model showcase (15 pairs): 10×10 dimension-interval pairwise RBO (<code>p = 0.95</code>, top-100, held-out <code>N = 5,000</code>).</figcaption>
 </figure>
 
 <figure>
