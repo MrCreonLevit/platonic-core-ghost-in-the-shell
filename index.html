@@ -144,9 +144,9 @@
 
 <h3 style="font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; font-size: 19px; margin-top: 28px;">Local Neighborhood Agreement: Rank-Biased Overlap (RBO)</h3>
 
-<p>To check alignment from a purely local, non-linear angle — with <strong>zero per-cell fitting</strong> and <strong>zero width asymmetry</strong> across unequal dimension intervals — we compare each of the 12 models against its <strong>leave-one-out GPA consensus</strong> (<code>U₋ₘ</code> for base models, removing self-inclusion bias; full <code>U</code> for held-out <code>*</code> models) using <strong>Rank-Biased Overlap</strong> (Webber et al., 2010).</p>
+<p>To check alignment from a purely local, non-linear angle — with <strong>zero per-cell fitting</strong> and <strong>zero width asymmetry</strong> across unequal dimension intervals — we compare the same 6 models directly pairwise (15 pairs, matching Figures 1a and 1b) using <strong>Rank-Biased Overlap</strong> (Webber et al., 2010), and then track accumulated RBO across all 12 models against their leave-one-out GPA consensus.</p>
 
-<p><strong>Mathematical definition:</strong> For each held-out scene, rank its top-<code>K</code> nearest neighbors inside Model A's dimension interval (list <code>S</code>) and inside the consensus interval (list <code>T</code>), excluding itself. At each prefix depth <code>d = 1, …, K</code>, let <code>A_d = |S_{1:d} ∩ T_{1:d}| / d</code> be the fraction of shared neighbors in the top <code>d</code>. Given persistence parameter <code>p ∈ (0, 1)</code>, finite-depth normalized RBO is:</p>
+<p><strong>Mathematical definition:</strong> For each held-out scene, rank its top-<code>K</code> nearest neighbors inside Model A's dimension interval (list <code>S</code>) and inside Model B's dimension interval (list <code>T</code>), excluding itself. At each prefix depth <code>d = 1, …, K</code>, let <code>A_d = |S_{1:d} ∩ T_{1:d}| / d</code> be the fraction of shared neighbors in the top <code>d</code>. Given persistence parameter <code>p ∈ (0, 1)</code>, finite-depth normalized RBO is:</p>
 
 <p style="text-align: center; font-family: 'SF Mono', Menlo, monospace; font-size: 15.5px; background: #f8fafc; padding: 10px 14px; border-radius: 6px; border: 1px solid #e5e7eb;">
   RBO_p(S, T) = [(1 − p) / (1 − p^K)] · Σ_{d=1..K} p^{d−1} · A_d
@@ -158,12 +158,12 @@
 
 <figure>
   <img src="assets/10_fig2b_rbo_coco.png" />
-  <figcaption>Figure 2b. MS COCO 10k — All 12 models vs. leave-one-out GPA consensus under 10×10 dimension-interval RBO (<code>p = 0.95</code>, top-100, held-out <code>N = 2,000</code>).</figcaption>
+  <figcaption>Figure 2b. MS COCO 10k — 6-model showcase (15 pairs): 10×10 dimension-interval pairwise RBO (<code>p = 0.95</code>, top-100, held-out <code>N = 2,000</code>).</figcaption>
 </figure>
 
 <figure>
   <img src="assets/11_fig2c_rbo_planetscope.png" />
-  <figcaption>Figure 2c. PlanetScope 10k — All 12 models vs. leave-one-out GPA consensus under 10×10 dimension-interval RBO (<code>p = 0.95</code>, top-100, held-out <code>N = 2,000</code>).</figcaption>
+  <figcaption>Figure 2c. PlanetScope 10k — 6-model showcase (15 pairs): 10×10 dimension-interval pairwise RBO (<code>p = 0.95</code>, top-100, held-out <code>N = 2,000</code>).</figcaption>
 </figure>
 
 <figure>
@@ -174,7 +174,7 @@
 <p><strong>What these cleanest-yet plots show:</strong></p>
 <ul>
   <li><strong>Null controls vanish completely:</strong> Even <code>RandViT-L</code> and <code>Raw 16×16</code> — which carried weak coarse color/brightness correlation in <code>0:4</code> under median cosine — collapse flat onto the floor under RBO (<code>0.01–0.02</code> on MS COCO; <code>0.01–0.05</code> on PlanetScope), leaving a 10×–20× gap below every trained encoder.</li>
-  <li><strong>Zero width asymmetry:</strong> Because RBO compares neighbor lists computed independently inside each interval, upper and lower triangles are completely symmetric across every model.</li>
+  <li><strong>Zero width asymmetry:</strong> Because RBO compares neighbor lists computed independently inside each interval, upper and lower triangles are completely symmetric across every model pair.</li>
   <li><strong>Accumulated RBO pinpoints the exact edge of the Platonic core:</strong> In a single 4-d slice (<code>0:4</code>), 2,000 scenes are tightly crowded onto a 3-sphere so exact local ranks shuffle even when directions agree. As we accumulate dimensions (<code>0:4 → 0:8 → … → 0:64</code>), shared semantic axes untangle local neighborhoods and RBO climbs steeply — then <strong>peaks right at the core boundary (<code>0:64</code> on MS COCO, reaching <code>0.41–0.62</code>; <code>0:24–0:32</code> for vision on PlanetScope) and actually declines</strong> as shell dimensions (<code>64 → 512</code>) inject modality-private structure that degrades cross-model neighborhood agreement.</li>
 </ul>
 
