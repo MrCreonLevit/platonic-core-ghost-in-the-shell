@@ -27,22 +27,22 @@
 </head>
 <body>
 <h1>A Platonic Core and a Ghost in the Shell: Model Alignment Across Multiple Dimensions</h1>
-<p class="subtitle">Independent vision and language models don't share all 1,000 dimensions. Using strict rigid alignment across orthogonal dimension intervals, we map the compact low-dimensional core where models genuinely converge — and the higher dimensions where cross-modal alignment fades away.</p>
+<p class="subtitle">Independent vision and language models don't share all 1,000+ dimensions. Using strict rigid alignment across orthogonal dimension intervals, we map the compact low-dimensional core where models genuinely converge — and the higher dimensions where cross-modal alignment fades away.</p>
 
 <figure>
   <img src="assets/01_hero_teaser.png" />
-  <figcaption>Hero teaser. Pure vision (<code>DINOv2-L</code>) and pure text (<code>EG2*</code>) align along a razor-sharp diagonal under strict similarity-invariant GPA across both natural and satellite imagery, far above three null controls.</figcaption>
+  <figcaption>Hero teaser. Left: Pure vision (<code>DINOv2-L</code>) and pure text (<code>EG2*</code>) align along a razor-sharp diagonal under strict similarity-invariant GPA on MS COCO 10k. Right: Accumulated neighborhood agreement (RBO, <code>p = 0.95</code>) across all 12 models climbs steeply through the Platonic core, peaks right at <code>0:64</code>, and declines in the shell — while all three null controls stay flat on the floor.</figcaption>
 </figure>
 
 <p>Since Huh et al. (<a href="https://arxiv.org/abs/2405.07987">2024</a>) proposed the Platonic Representation Hypothesis — and accelerating recently with Stanford's <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key"><em>Plato's Key</em></a> (Nov 2026) and Divergent Labs' <a href="https://divergentlabs.xyz/blog/platos-imprint"><em>Plato's Imprint</em></a> (Nov 2026) — a growing body of evidence suggests that independently trained neural networks organize concepts in remarkably similar geometric shapes.</p>
 
-<p>Most studies, however, reduce representational alignment to a <strong>single scalar</strong> over an entire 1,000-dimensional embedding — and many rely on <strong>non-rigid transformations</strong> (whitening, CCA, ridge regression, or learned MLPs) that can stretch axes and manufacture similarity even with an untrained network.</p>
+<p>Most studies, however, reduce representational alignment to a <strong>single scalar</strong> over an entire 1,000+-dimensional embedding — and many rely on <strong>non-rigid transformations</strong> (whitening, CCA, ridge regression, or learned MLPs) that can stretch axes and manufacture similarity even with an untrained network.</p>
 
 <p>That leaves a deeper question unanswered: <strong>not just <em>whether</em> vision and language models converge, but <em>across how many dimensions</em> — and what happens to the rest?</strong></p>
 
 <p>To measure this without distorting geometry, we restricted ourselves to the strictest meaningful group: <strong>similarity-invariant Generalized Procrustes Analysis (GPA)</strong> — a mean shift, a single global scale, and one rigid orthogonal rotation per encoder, leaving every internal angle and distance ratio untouched. The lovely paper <a href="https://arxiv.org/abs/2602.06205"><em>Multi-Way Representation Alignment</em></a> (2026) inspired us to use GPA.</p>
 
-<p>Once GPA places every encoder into a single shared coordinate frame — ordered by the variance of their average (consensus) embedding — we no longer have to treat the representation as an undifferentiated 1,000-dimensional block. Instead, we can inspect the spectrum dimension by dimension: comparing what happens in the <strong>most strongly correlated leading dimensions</strong> against the <strong>less correlated higher dimensions</strong>. Slicing this shared frame into orthogonal <strong>dimension intervals</strong> (<code>0:4</code> through <code>256:512</code>) exposes a sharp two-regime structure: a <strong>compact, low-dimensional Platonic core</strong> where independent vision and text models show strong convergence, surrounded by a <strong>high-dimensional shell</strong> where cross-modal (and eventually within-mode) convergence fades, then disappears.</p>
+<p>Once GPA places every encoder into a single shared coordinate frame — ordered by the variance of their average (consensus) embedding — we no longer have to treat the representation as an undifferentiated 1,000+-dimensional block. Instead, we can inspect the spectrum dimension by dimension: comparing what happens in the <strong>most strongly correlated leading dimensions</strong> against the <strong>less correlated higher dimensions</strong>. Slicing this shared frame into orthogonal <strong>dimension intervals</strong> (<code>0:4</code> through <code>256:512</code>) exposes a sharp two-regime structure: a <strong>compact, low-dimensional Platonic core</strong> where independent vision and text models show strong convergence, surrounded by a <strong>high-dimensional shell</strong> where cross-modal (and eventually within-mode) convergence fades, then disappears.</p>
 
 <h2>1. The Geometry in 2D: Why Circular Clouds Produce an Elliptical Consensus</h2>
 
@@ -219,7 +219,7 @@
   <li><strong>The Shell:</strong> In the high-dimensional tail, cross-modal alignment fades smoothly toward zero — these dimensions simply stop lining up across modalities, carrying fine visual texture, lexical phrasing, and architecture-specific residuals that stay private to their own modality or model.</li>
 </ul>
 
-<p>That core-and-shell geometry is easy to miss if you collapse a 1,000-dimensional embedding into a single scalar — and even easier to fabricate if you allow non-rigid maps like ridge regression or whitening to stretch noisy shell dimensions until even an untrained network looks aligned. Under strict rigid transformations, the picture is unmistakable: vision and language do not share all 1,000 dimensions, but they do share a clean, low-dimensional, interchangeable core — and knowing exactly where that core ends tells you how much geometry is truly universal, where retrieval saturates, and how far zero-training model alignment can go.</p>
+<p>That core-and-shell geometry is easy to miss if you collapse a 1,000+-dimensional embedding into a single scalar — and even easier to fabricate if you allow non-rigid maps like ridge regression or whitening to stretch noisy shell dimensions until even an untrained network looks aligned. Under strict rigid transformations, the picture is unmistakable: vision and language do not share all 1,000+ dimensions, but they do share a clean, low-dimensional, interchangeable core — and knowing exactly where that core ends tells you how much geometry is truly universal, where retrieval saturates, and how far zero-training model alignment can go.</p>
 
 <h2>References</h2>
 
