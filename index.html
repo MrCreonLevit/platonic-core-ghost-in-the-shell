@@ -38,7 +38,7 @@
 </div>
 
 <figure>
-  <img src="assets/01_hero_teaser.png" />
+  <img src="assets/01_hero_teaser.png?v=5k" />
   <figcaption>Panel A (left, <code>DINOv2-L</code> Pure Vision ↔ <code>EG2*</code> Pure Text under 10×10 Median Cosine Similarity): global similarity across models with different modalities (image vs. text) concentrates in the lower-dimensional "core". Panel B (right, <code>So400M</code> VLM Text ↔ <code>EG2*</code> Pure Text under 10×10 Rank-Biased Overlap, <code>p = 0.95</code>): local neighborhood similarity within one modality (but across models) concentrates in the higher-dimensional "shell". Both panels share the exact same strict similarity-invariant Generalized Procrustes Alignment (GPA) transformation to align all models.</figcaption>
 </figure>
 
@@ -93,8 +93,8 @@
 <p>To evaluate alignment without cherry-picking one metric, we slice the aligned space into 10 orthogonal dimension intervals (<code>0:4</code> through <code>256:512</code>) and measure four lenses: our headline heatmap metric, <strong>Median Cosine Similarity</strong> (take each held-out scene's vector in Model A and Model B within the same dimension interval, compute their cosine similarity, and take the median across all 5,000 scenes — <code>1.0</code> means identical direction, <code>0.0</code> means orthogonal/random), alongside <strong>Spearman ρ</strong>, <strong>Linear CKA</strong>, and <strong>Chance-Adjusted Mean Retrieval Rank</strong> <code>S = 1 − 2·mean_rank/(N−1)</code>. Because the 10 dimension intervals are mutually orthogonal, two models that aligned identically across every scale would produce a <strong>pure identity matrix</strong> — bright <code>1.0</code> down the main diagonal and <code>0.0</code> everywhere off it.</p>
 
 <figure>
-  <video controls playsinline preload="metadata" src="assets/04_video2_three_metrics_explainer.mp4"></video>
-  <figcaption>Video 2. Walkthrough of our alignment lenses across dimension intervals.</figcaption>
+  <video controls playsinline preload="metadata" src="assets/04_video2_three_metrics_explainer.mp4?v=2"></video>
+  <figcaption>Video 2. Two complementary lenses on the exact same strict GPA dimension intervals: Global Median Cosine Similarity (illuminating the low-dimensional Platonic Core) vs. Local Rank-Biased Overlap (<code>RBO, p = 0.95</code>, illuminating the high-dimensional Ghost in the Shell — especially within the same modality).</figcaption>
 </figure>
 
 <h2>3. Inside the Low-Dimensional Core vs. Outside It</h2>
@@ -157,17 +157,17 @@
 <p><strong>In plain English (for <code>p = 0.95</code>):</strong> Imagine walking down both nearest-neighbor lists one rank at a time, flipping a biased coin at each step with a 95% chance of continuing and a 5% chance of stopping — an average walk of <code>1 / (1 − 0.95) = 20</code> neighbors. <strong>RBO is the expected fraction of shared neighbors at the depth where you stop</strong> (<code>1.0</code> for identical rankings, <code>&lt; 0.01</code> for random lists). Agreeing on #1–#5 neighbors counts far more than agreeing on #80–#90, and there is no brittle cutoff cliff at a single <code>k</code>.</p>
 
 <figure>
-  <img src="assets/10_fig2b_rbo_coco.png" />
+  <img src="assets/10_fig2b_rbo_coco.png?v=5k" />
   <figcaption>Figure 2b. MS COCO 10k — 6-model showcase (15 pairs): 10×10 dimension-interval pairwise RBO (<code>p = 0.95</code>, top-100, held-out <code>N = 5,000</code>).</figcaption>
 </figure>
 
 <figure>
-  <img src="assets/11_fig2c_rbo_planetscope.png" />
+  <img src="assets/11_fig2c_rbo_planetscope.png?v=5k" />
   <figcaption>Figure 2c. PlanetScope 10k — 6-model showcase (15 pairs): 10×10 dimension-interval pairwise RBO (<code>p = 0.95</code>, top-100, held-out <code>N = 5,000</code>).</figcaption>
 </figure>
 
 <figure>
-  <img src="assets/12_fig2d_cumulative_rbo.png" />
+  <img src="assets/12_fig2d_cumulative_rbo.png?v=5k" />
   <figcaption>Figure 2d. Accumulated dimension intervals (<code>0:4 → 0:512</code>): neighborhood RBO (<code>p = 0.95</code>, top-100, held-out <code>N = 5,000</code>) vs. leave-one-out consensus across all 12 models on MS COCO and PlanetScope.</figcaption>
 </figure>
 
