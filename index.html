@@ -15,7 +15,9 @@
   }
   h1 { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 34px; line-height: 1.2; margin-bottom: 10px; }
   h2 { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 23px; margin-top: 38px; border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; }
-  p.subtitle { font-style: italic; color: #4b5563; font-size: 19px; margin-top: 0; }
+  p.subtitle { font-style: italic; color: #4b5563; font-size: 19px; margin-top: 0; margin-bottom: 16px; }
+  .byline { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 14.5px; line-height: 1.45; color: #4b5563; margin-bottom: 26px; padding-bottom: 14px; border-bottom: 1px solid #e5e7eb; }
+  .byline strong { color: #111827; font-weight: 600; }
   code { font-family: "SF Mono", Menlo, monospace; font-size: 0.88em; background: #f3f4f6; padding: 1px 5px; border-radius: 4px; }
   figure { margin: 26px 0; text-align: center; }
   figure img, figure video { max-width: 100%; border-radius: 6px; border: 1px solid #e5e7eb; }
@@ -29,6 +31,12 @@
 <h1>A Platonic Core and a Ghost in the Shell: Model Alignment Across Multiple Dimensions</h1>
 <p class="subtitle">Independent vision and language models don't share all 1,000+ dimensions. Using strict rigid alignment across orthogonal dimension intervals, we map the compact low-dimensional core where models genuinely converge — and the higher dimensions where cross-modal alignment fades away.</p>
 
+<div class="byline">
+  <strong>M. Creon Levit</strong><br />
+  Planet Labs PBC (AI Research Team)<br />
+  Dec 2026
+</div>
+
 <figure>
   <img src="assets/01_hero_teaser.png" />
   <figcaption>Left: Pure vision (<code>DINOv2-L</code>) and pure text (<code>EG2*</code>) align along a razor-sharp diagonal under strict similarity-invariant GPA on MS COCO 10k. Right: Accumulated neighborhood agreement (RBO, <code>p = 0.95</code>) across all 12 models climbs steeply through the Platonic core, peaks right at <code>0:64</code>, and declines in the shell — while all three null controls stay flat on the floor.</figcaption>
@@ -40,7 +48,7 @@
 
 <p>That leaves a deeper question unanswered: <strong>not just <em>whether</em> vision and language models converge, but <em>across how many dimensions</em> — and what happens to the rest?</strong></p>
 
-<p>To measure this without distorting geometry, we limit ourselves to the strictest meaningful group: Sim(<em>n</em>) — the group of similarity transforms in &#8477;<sup><em>n</em></sup> — using <strong>similarity-invariant Generalized Procrustes Analysis (GPA)</strong>: a mean shift, a single global scale, and one rigid orthogonal rotation per encoder, leaving every internal angle and distance ratio untouched. The lovely paper <a href="https://arxiv.org/abs/2602.06205"><em>Multi-Way Representation Alignment</em></a> (2026) inspired us to use GPA.</p>
+<p>To measure this without distorting geometry, we limit ourselves to the strictest meaningful group: Sim(<em>n</em>) — the group of similarity transforms in &#8477;<sup><em>n</em></sup> — using <strong>similarity-invariant Generalized Procrustes Analysis (GPA)</strong>: a mean shift, a single global scale, and one rigid orthogonal rotation per encoder, leaving every internal angle and distance ratio (within each model) unchanged. The lovely paper <a href="https://arxiv.org/abs/2602.06205"><em>Multi-Way Representation Alignment</em></a> (2026) inspired us to use GPA.</p>
 
 <p>Once GPA places every encoder into a single shared coordinate frame — ordered by the variance of their average (consensus) embedding — we no longer have to treat the representation as an undifferentiated 1,000+-dimensional block. Instead, we can inspect the spectrum dimension by dimension: comparing what happens in the <strong>most strongly correlated leading dimensions</strong> against the <strong>less correlated higher dimensions</strong>. Slicing this shared frame into orthogonal <strong>dimension intervals</strong> (<code>0:4</code> through <code>256:512</code>) exposes a sharp two-regime structure: a <strong>compact, low-dimensional Platonic core</strong> where independent vision and text models show strong convergence, surrounded by a <strong>high-dimensional shell</strong> where cross-modal (and eventually within-mode) convergence fades, then disappears.</p>
 
