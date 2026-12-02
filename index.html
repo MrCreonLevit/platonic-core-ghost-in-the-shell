@@ -250,6 +250,8 @@
   <li><strong>The Shell (and the Ghost Inside It):</strong> In the high-dimensional tail, cross-modal alignment fades smoothly toward zero — vision and language stop sharing global geometry. Yet within each modality, structure does <em>not</em> vanish: under local neighborhood RBO, independent text encoders (and independent vision encoders) still agree on fine-scale local neighborhoods deep into <code>64:512</code> — a modality-private "ghost in the shell" carrying fine visual texture and lexical nuance that never crosses the modality boundary.</li>
 </ul>
 
+<p>In short, the two regimes operate at opposite scales. Global cross-modal alignment in the core is <em>macroscopic</em> — capturing broad statistical agreement on where a scene sits in concept space, with sharp cross-modal neighborhoods emerging only when all core dimensions are combined — whereas the shell is <em>microscopic</em>, where global cosine fades yet local nearest-neighbor structure stays tightly aligned within each modality.</p>
+
 <p>That core-and-shell geometry is easy to miss if you collapse a 1,000+-dimensional embedding into a single scalar — and even easier to fabricate if you allow non-rigid maps like ridge regression or whitening to stretch noisy shell dimensions until even an untrained network looks aligned. Under strict rigid transformations, the picture is unmistakable: vision and language do not share all 1,000+ dimensions, but they do share a clean, low-dimensional, interchangeable core — and knowing exactly where that core ends tells you how much geometry is truly universal, where retrieval saturates, and how far zero-training model alignment can go.</p>
 
 <h2>References</h2>
