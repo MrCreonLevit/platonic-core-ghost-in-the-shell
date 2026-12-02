@@ -39,7 +39,7 @@
 
 <figure>
   <img src="assets/01_hero_teaser.png" />
-  <figcaption>Left: Pure vision (<code>DINOv2-L</code>) and pure text (<code>EG2*</code>) align along a razor-sharp diagonal under strict similarity-invariant GPA on MS COCO 10k. Right: Accumulated neighborhood agreement (RBO, <code>p = 0.95</code>) across all 12 models climbs steeply through the Platonic core, peaks right at <code>0:64</code>, and declines in the shell — while all three null controls stay flat on the floor.</figcaption>
+  <figcaption>Panel A (left, <code>DINOv2-L</code> Pure Vision ↔ <code>EG2*</code> Pure Text under 10×10 Median Cosine Similarity): global similarity across modalities concentrates in the lower-dimensional "core". Panel B (right, <code>So400M</code> VLM Text ↔ <code>EG2*</code> Pure Text under 10×10 Rank-Biased Overlap, <code>p = 0.95</code>): local neighborhood similarity within one modality is in the higher-dimensional "shell". Both panels use strict similarity-invariant GPA on MS COCO 10k.</figcaption>
 </figure>
 
 <p>Since Huh et al. (<a href="https://arxiv.org/abs/2405.07987">2024</a>) proposed the Platonic Representation Hypothesis — and accelerating recently with Stanford's <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key"><em>Plato's Key</em></a> (Nov 2026) and Divergent Labs' <a href="https://divergentlabs.xyz/blog/platos-imprint"><em>Plato's Imprint</em></a> (Nov 2026) — a growing body of evidence suggests that independently trained neural networks organize concepts in remarkably similar geometric shapes.</p>
