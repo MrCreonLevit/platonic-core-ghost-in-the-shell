@@ -39,7 +39,7 @@
 
 <figure>
   <img src="assets/01_hero_teaser.png" />
-  <figcaption>Panel A (left, <code>DINOv2-L</code> Pure Vision ↔ <code>EG2*</code> Pure Text under 10×10 Median Cosine Similarity): global similarity across models with different modalities (image vs. text) concentrates in the lower-dimensional "core". Panel B (right, <code>So400M</code> VLM Text ↔ <code>EG2*</code> Pure Text under 10×10 Rank-Biased Overlap, <code>p = 0.95</code>): local neighborhood similarity within one modality (but across models) concentrates in the higher-dimensional "shell". Both panels use strict similarity-invariant Generalized Procrustes Alignment (GPA) on MS COCO 10k.</figcaption>
+  <figcaption>Panel A (left, <code>DINOv2-L</code> Pure Vision ↔ <code>EG2*</code> Pure Text under 10×10 Median Cosine Similarity): global similarity across models with different modalities (image vs. text) concentrates in the lower-dimensional "core". Panel B (right, <code>So400M</code> VLM Text ↔ <code>EG2*</code> Pure Text under 10×10 Rank-Biased Overlap, <code>p = 0.95</code>): local neighborhood similarity within one modality (but across models) concentrates in the higher-dimensional "shell". Both panels share the exact same strict similarity-invariant Generalized Procrustes Alignment (GPA) transformation to align all models.</figcaption>
 </figure>
 
 <p>Since Huh et al. (<a href="https://arxiv.org/abs/2405.07987">2024</a>) proposed the Platonic Representation Hypothesis — and accelerating recently with Stanford's <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key"><em>Plato's Key</em></a> (Nov 2026) and Divergent Labs' <a href="https://divergentlabs.xyz/blog/platos-imprint"><em>Plato's Imprint</em></a> (Nov 2026) — a growing body of evidence suggests that independently trained neural networks organize concepts in remarkably similar geometric shapes.</p>
@@ -152,7 +152,7 @@
   RBO_p(S, T) = [(1 − p) / (1 − p^K)] · Σ_{d=1..K} p^{d−1} · A_d
 </p>
 
-<p>averaged across all <code>N = 5,000</code> held-out scenes for the pairwise heatmaps (<code>N = 2,000</code> for the 12-model cumulative curves; we use <code>p = 0.95, K = 100</code>).</p>
+<p>averaged across all <code>N = 5,000</code> held-out scenes (we use <code>p = 0.95, K = 100</code>).</p>
 
 <p><strong>In plain English (for <code>p = 0.95</code>):</strong> Imagine walking down both nearest-neighbor lists one rank at a time, flipping a biased coin at each step with a 95% chance of continuing and a 5% chance of stopping — an average walk of <code>1 / (1 − 0.95) = 20</code> neighbors. <strong>RBO is the expected fraction of shared neighbors at the depth where you stop</strong> (<code>1.0</code> for identical rankings, <code>&lt; 0.01</code> for random lists). Agreeing on #1–#5 neighbors counts far more than agreeing on #80–#90, and there is no brittle cutoff cliff at a single <code>k</code>.</p>
 
@@ -168,7 +168,7 @@
 
 <figure>
   <img src="assets/12_fig2d_cumulative_rbo.png" />
-  <figcaption>Figure 2d. Accumulated dimension intervals (<code>0:4 → 0:512</code>): neighborhood RBO vs. leave-one-out consensus across all 12 models on MS COCO and PlanetScope.</figcaption>
+  <figcaption>Figure 2d. Accumulated dimension intervals (<code>0:4 → 0:512</code>): neighborhood RBO (<code>p = 0.95</code>, top-100, held-out <code>N = 5,000</code>) vs. leave-one-out consensus across all 12 models on MS COCO and PlanetScope.</figcaption>
 </figure>
 
 <p><strong>What these cleanest-yet plots show:</strong></p>
@@ -176,7 +176,7 @@
   <li><strong>The ghost in the shell (bright lower-right in <code>T ↔ T</code> and <code>I ↔ I</code>):</strong> In Figures 2b and 2c, the bright lower-right (higher-dimension) diagonal in the within-modality panels (especially <code>So400M(T) ↔ EG2(T)*</code> and <code>DINOv2-L(I) ↔ ConvNeXt-L(I)*</code>) is <em>the ghost in the shell</em> — genuine, modality-specific fine-scale neighborhood consistency (fine lexical detail in text; fine visual texture in vision) that independent encoders of the same modality still agree on, and that is absent from the cross-modal (<code>V ↔ T</code>) plots.</li>
   <li><strong>Null controls vanish completely:</strong> Even <code>RandViT-L</code> and <code>Raw 16×16</code> — which carried weak coarse color/brightness correlation in <code>0:4</code> under median cosine — collapse flat onto the floor under RBO (<code>0.01–0.02</code> on MS COCO; <code>0.01–0.05</code> on PlanetScope), leaving a 10×–20× gap below every trained encoder.</li>
   <li><strong>Zero width asymmetry:</strong> Because RBO compares neighbor lists computed independently inside each interval, upper and lower triangles are completely symmetric across every model pair.</li>
-  <li><strong>Accumulated RBO pinpoints the exact edge of the Platonic core:</strong> In a single 4-d slice (<code>0:4</code>), 2,000 scenes are tightly crowded onto a 3-sphere so exact local ranks shuffle even when directions agree. As we accumulate dimensions (<code>0:4 → 0:8 → … → 0:64</code>), shared semantic axes untangle local neighborhoods and RBO climbs steeply — then <strong>peaks right at the core boundary (<code>0:64</code> on MS COCO, reaching <code>0.41–0.62</code>; <code>0:24–0:32</code> for vision on PlanetScope) and actually declines</strong> as shell dimensions (<code>64 → 512</code>) inject modality-private structure that degrades cross-model neighborhood agreement.</li>
+  <li><strong>Accumulated RBO pinpoints the exact edge of the Platonic core:</strong> In a single 4-d slice (<code>0:4</code>), 5,000 scenes are tightly crowded onto a 3-sphere so exact local ranks shuffle even when directions agree. As we accumulate dimensions (<code>0:4 → 0:8 → … → 0:64</code>), shared semantic axes untangle local neighborhoods and RBO climbs steeply — then <strong>peaks right at the core boundary (<code>0:64</code> on MS COCO, reaching <code>0.41–0.62</code>; <code>0:24–0:32</code> for vision on PlanetScope) and actually declines</strong> as shell dimensions (<code>64 → 512</code>) inject modality-private structure that degrades cross-model neighborhood agreement.</li>
 </ul>
 
 <h2>4. Ablations: Why Strict GPA (and Not PCA, Ridge, or Whitening) Matters</h2>
