@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta property="og:title" content="A Platonic Core and a Ghost in the Shell: Model Alignment Across Multiple Dimensions" />
+<meta property="og:description" content="Using strict rigid alignment across orthogonal dimension intervals, we map the compact low-dimensional core where vision and language models genuinely converge." />
+<meta property="og:image" content="assets/01_hero_teaser.png" />
+<title>A Platonic Core and a Ghost in the Shell — Substack Preview</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Charter", "Georgia", serif;
+    max-width: 740px; margin: 40px auto; padding: 0 22px 80px 22px;
+    color: #1a1a1a; line-height: 1.65; font-size: 18px; background: #ffffff;
+  }
+  h1 { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 34px; line-height: 1.2; margin-bottom: 10px; }
+  h2 { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 23px; margin-top: 38px; border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; }
+  p.subtitle { font-style: italic; color: #4b5563; font-size: 19px; margin-top: 0; }
+  code { font-family: "SF Mono", Menlo, monospace; font-size: 0.88em; background: #f3f4f6; padding: 1px 5px; border-radius: 4px; }
+  figure { margin: 26px 0; text-align: center; }
+  figure img, figure video { max-width: 100%; border-radius: 6px; border: 1px solid #e5e7eb; }
+  figcaption { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 13.5px; color: #6b7280; margin-top: 8px; }
+  a { color: #0284c7; }
+  ul, ol { padding-left: 24px; }
+  li { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<h1>A Platonic Core and a Ghost in the Shell: Model Alignment Across Multiple Dimensions</h1>
+<p class="subtitle">Independent vision and language models don't share all 1,000 dimensions. Using strict rigid alignment across orthogonal dimension intervals, we map the compact low-dimensional core where models genuinely converge — and the higher dimensions where cross-modal alignment fades away.</p>
+
+<figure>
+  <img src="assets/01_hero_teaser.png" />
+  <figcaption>Hero teaser. Pure vision (<code>DINOv2-L</code>) and pure text (<code>EG2*</code>) align along a razor-sharp diagonal under strict similarity-invariant GPA across both natural and satellite imagery, far above three null controls.</figcaption>
+</figure>
+
+<p>Since Huh et al. (<a href="https://arxiv.org/abs/2405.07987">2024</a>) proposed the Platonic Representation Hypothesis — and accelerating recently with Stanford's <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key"><em>Plato's Key</em></a> (Nov 2026) and Divergent Labs' <a href="https://divergentlabs.xyz/blog/platos-imprint"><em>Plato's Imprint</em></a> (Nov 2026) — a growing body of evidence suggests that independently trained neural networks organize concepts in remarkably similar geometric shapes.</p>
+
+<p>Most studies, however, reduce representational alignment to a <strong>single scalar</strong> over an entire 1,000-dimensional embedding — and many rely on <strong>non-rigid transformations</strong> (whitening, CCA, ridge regression, or learned MLPs) that can stretch axes and manufacture similarity even with an untrained network.</p>
+
+<p>That leaves a deeper question unanswered: <strong>not just <em>whether</em> vision and language models converge, but <em>across how many dimensions</em> — and what happens to the rest?</strong></p>
+
+<p>To measure this without distorting geometry, we restricted ourselves to the strictest meaningful group: <strong>similarity-invariant Generalized Procrustes Analysis (GPA)</strong> — a mean shift, a single global scale, and one rigid orthogonal rotation per encoder, leaving every internal angle and distance ratio untouched. The lovely paper <a href="https://arxiv.org/abs/2602.06205"><em>Multi-Way Representation Alignment</em></a> (2026) inspired us to use GPA.</p>
+
+<p>Once GPA places every encoder into a single shared coordinate frame — ordered by the variance of their average (consensus) embedding — we no longer have to treat the representation as an undifferentiated 1,000-dimensional block. Instead, we can inspect the spectrum dimension by dimension: comparing what happens in the <strong>most strongly correlated leading dimensions</strong> against the <strong>less correlated higher dimensions</strong>. Slicing this shared frame into orthogonal <strong>dimension intervals</strong> (<code>0:4</code> through <code>256:512</code>) exposes a sharp two-regime structure: a <strong>compact, low-dimensional Platonic core</strong> where independent vision and text models show strong convergence, surrounded by a <strong>high-dimensional shell</strong> where cross-modal (and eventually within-mode) convergence fades, then disappears.</p>
+
+<h2>1. The Geometry in 2D: Why Circular Clouds Produce an Elliptical Consensus</h2>
+
+<p>Imagine three different AI models — a Vision Transformer, a CNN, and a pure text encoder — embedding the exact same scenes. Each model's point cloud is roughly spherical, sitting in its own coordinate frame with its own shift, scale, and rotation.</p>
+
+<p>Connect each scene to its twin in the other models with a tiny elastic spring. Strict GPA does three things:</p>
+<ol>
+  <li><strong>Center</strong> each cloud at the origin (<code>x − μ</code>).</li>
+  <li><strong>Scale</strong> each cloud by a single global scale so all clouds share the same radius.</li>
+  <li><strong>Rotate</strong> each rigid cloud until the total energy stored in all the springs is minimized, then run <strong>one shared PCA rotation</strong> on the average cloud (the <em>consensus</em> <code>U</code>) and apply that exact same rotation to every model.</li>
+</ol>
+
+<p>Where models agree, their points sit close together and their average retains its full spread. Where models disagree, their points pull in opposite directions and average out near zero. The consensus emerges as an elongated ellipsoid — <strong>wide along universal shared axes, thin along model-specific residuals.</strong></p>
+
+<figure>
+  <video controls playsinline preload="metadata" src="assets/02_video1_gpa_2d_explainer.mp4"></video>
+  <figcaption>Video 1. 2D intuition for strict similarity-invariant GPA.</figcaption>
+</figure>
+
+<h2>2. Twelve Models, Two Domains, Three Null Controls</h2>
+
+<p>We ran the exact same symmetric GPA protocol (5,000 fit scenes / 5,000 held-out eval scenes) on two complementary datasets:</p>
+<ul>
+  <li><strong>PlanetScope 10k</strong> (proprietary 3 m satellite imagery + fresh 2026 captions): strictly uncontaminated — none of these image–caption pairs exist in any model's pretraining set.</li>
+  <li><strong>MS COCO 10k</strong> (Karpathy val fit / test eval): natural photography — rules out the objection that alignment is an artifact of homogeneous satellite imagery.</li>
+</ul>
+
+<figure>
+  <img src="assets/03_fig0_planetscope_samples.png" />
+  <figcaption>Figure 0. Sample PlanetScope 3 m satellite chips &amp; 2026 captions.</figcaption>
+</figure>
+
+<p>Our symmetric 6-model GPA base contains three vision encoders (<code>SigLIP2-So400M</code>, <code>CLIP-L / RemoteCLIP</code>, <code>DINOv2-L</code>) and three text encoders (<code>SigLIP2-So400M</code>, <code>CLIP-L / RemoteCLIP</code>, <code>E5-Large-v2</code>). Six additional models are projected strictly out-of-sample via orthogonal Procrustes (<code>GPA-ADD</code>): <code>EmbeddingGemma-2</code> (both image and text held out symmetrically), <code>ConvNeXt-Large</code> (pure CNN, zero text), and <strong>three null controls</strong>:</p>
+<ol>
+  <li><strong><code>Shuffled</code>:</strong> Real <code>So400M</code> embeddings with broken image pairing (tests noise floor).</li>
+  <li><strong><code>Raw 16×16</code>:</strong> Downsampled RGB thumbnails flattened to 768-d (tests trivial color/brightness).</li>
+  <li><strong><code>RandViT-L</code>:</strong> An untrained, randomly initialized <code>DINOv2-Large</code> (tests architecture without learning).</li>
+</ol>
+
+<p>To evaluate alignment without cherry-picking one metric, we slice the aligned space into 10 orthogonal dimension intervals (<code>0:4</code> through <code>256:512</code>) and measure four lenses: our headline heatmap metric, <strong>Median Cosine Similarity</strong> (take each held-out scene's vector in Model A and Model B within the same dimension interval, compute their cosine similarity, and take the median across all 5,000 scenes — <code>1.0</code> means identical direction, <code>0.0</code> means orthogonal/random), alongside <strong>Spearman ρ</strong>, <strong>Linear CKA</strong>, and <strong>Chance-Adjusted Mean Retrieval Rank</strong> <code>S = 1 − 2·mean_rank/(N−1)</code>. Because the 10 dimension intervals are mutually orthogonal, two models that aligned identically across every scale would produce a <strong>pure identity matrix</strong> — bright <code>1.0</code> down the main diagonal and <code>0.0</code> everywhere off it.</p>
+
+<figure>
+  <video controls playsinline preload="metadata" src="assets/04_video2_three_metrics_explainer.mp4"></video>
+  <figcaption>Video 2. Walkthrough of our alignment lenses across dimension intervals.</figcaption>
+</figure>
+
+<h2>3. Inside the Low-Dimensional Core vs. Outside It</h2>
+
+<p>Slicing the rigid GPA space into orthogonal dimension intervals separates two distinct regimes:</p>
+<ul>
+  <li><strong>Inside the Platonic core (dims <code>0–64</code> on MS COCO; <code>0–16</code> on PlanetScope):</strong> Every pair of trained encoders — including <strong>pure vision <code>DINOv2-L (I)</code> vs. pure text <code>EG2 (T)*</code></strong> (<code>0:4</code> median cosine <code>0.92</code> on MS COCO, <code>0.88</code> on PlanetScope) and <strong>pure CNN <code>ConvNeXt-L (I)*</code> vs. <code>EG2 (T)*</code></strong> (<code>0.90</code> / <code>0.84</code>), which never saw paired image–text training — locks onto a razor-sharp diagonal, while the untrained <code>RandViT-L</code> null stays weak even in <code>0:4</code> (<code>0.34–0.40</code> on COCO) and drops near zero immediately past dim 8 (<code>Shuffled ≈ 0.00</code> everywhere).</li>
+  <li><strong>Outside the core (dims <code>64–512</code>):</strong> Cross-modal alignment decays smoothly toward zero (<code>0.28 → 0.13 → 0.05</code> for <code>DINOv2 ↔ EG2*</code>) — vision and language stop sharing geometry at fine scales. Yet <strong>same-modality pairs</strong> (<code>Vision–Vision</code> and <code>Text–Text</code>) remain strongly aligned in these higher dimensions, carrying modality-private structure (fine visual texture or lexical phrasing) that never crosses the modality boundary.</li>
+</ul>
+
+<figure>
+  <img src="assets/05_fig1a_coco_6models.png" />
+  <figcaption>Figure 1a. MS COCO 10k 6-model showcase (15 pairs): 10×10 dimension-interval median cosine similarity across VLM vision, pure ViT, pure CNN, VLM text, held-out text, and untrained ViT null.</figcaption>
+</figure>
+
+<figure>
+  <img src="assets/06_fig1b_planetscope_6models.png" />
+  <figcaption>Figure 1b. PlanetScope 10k (3 m satellite imagery) — the exact same 6-model showcase on strictly uncontaminated 2026 chips and captions. Notice the narrower cross-modal core (<code>0:16–32</code>) and the same sharp contrast against the untrained null.</figcaption>
+</figure>
+
+<p>Overlaying MS COCO (solid) and PlanetScope (dashed) across 128 four-dimension intervals (<code>0:4 … 508:512</code>) reveals the exact same coarse-to-fine decay across all four metrics — with an even wider semantic core and cleaner separation from null controls on natural images:</p>
+
+<figure>
+  <img src="assets/07_fig2_coco_vs_ps_4dim_curves.png" />
+  <figcaption>Figure 2. MS COCO vs. PlanetScope 4-dim GPA spectrum across all four metrics.</figcaption>
+</figure>
+
+<p>Why is the MS COCO core wider than PlanetScope's? <strong>Participation Ratio</strong> (<code>PR = (Σσᵢ²)² / Σσᵢ⁴</code>, a smooth count of effective dimensions) explains it in one number:</p>
+
+<figure>
+  <img src="assets/08_table1_participation_ratio.png" />
+  <figcaption>Table 1. Effective dimensionality (Participation Ratio) across all models and GPA consensus <code>U</code>.</figcaption>
+</figure>
+
+<p>Every trained encoder has healthy effective rank (ruling out the 1D outlier-spike collapse seen in <em>Plato's Imprint</em>, Nov 2026). In both domains, the shared consensus <code>U</code> is far more compact than any individual model — and MS COCO's consensus is <strong>5× wider</strong> (<code>57.9</code> vs. <code>11.7</code>), tracking almost exactly where cross-modal diagonal alignment begins to fade in the heatmaps.</p>
+
+<h3 style="font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; font-size: 19px; margin-top: 28px;">Seeing the 2D Spring Intuition in 512 Dimensions</h3>
+
+<p>Remember the elastic-spring picture from Section 1: where models agree, their springs stay short and the average cloud retains its spread; where models disagree, they pull in opposite directions and their average cancels toward zero. Plotting the <strong>consensus RMS spread</strong> <code>√E[U²]</code> against the <strong>spring stretch RMS</strong> <code>√E[(Zₘ − U)²]</code> across equal 4-dimension intervals (<code>0:4 → 508:512</code>) makes that exact crossover visible directly:</p>
+
+<figure>
+  <img src="assets/09_fig2a_spring_vs_consensus.png" />
+  <figcaption>Figure 2a. Consensus RMS spread vs. GPA spring stretch RMS across equal 4-dimension intervals for the 6-model strict GPA base (held-out <code>N = 5,000</code>).</figcaption>
+</figure>
+
+<p>Inside the Platonic core (blue region), the shared consensus towers <strong>~2.8× above</strong> the spring stretch — all six models hug the consensus tightly. Right at the core boundary (<strong>dim ≈ 92</strong> on MS COCO, <strong>dim ≈ 34</strong> on PlanetScope), the two curves cross. Past that point (red region), spring stretch dominates as the consensus plummets toward zero (approaching the <code>1/√5 ≈ 0.45</code> pure-random-direction cancellation limit for 6 models) — the 512-dimensional realization of the elongated ellipsoid from Video 1.</p>
+
+<h3 style="font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; font-size: 19px; margin-top: 28px;">Local Neighborhood Agreement: Rank-Biased Overlap (RBO)</h3>
+
+<p>To check alignment from a purely local, non-linear angle — with <strong>zero per-cell fitting</strong> and <strong>zero width asymmetry</strong> across unequal dimension intervals — we compare each of the 12 models against its <strong>leave-one-out GPA consensus</strong> (<code>U₋ₘ</code> for base models, removing self-inclusion bias; full <code>U</code> for held-out <code>*</code> models) using <strong>Rank-Biased Overlap</strong> (Webber et al., 2010).</p>
+
+<p><strong>Mathematical definition:</strong> For each held-out scene, rank its top-<code>K</code> nearest neighbors inside Model A's dimension interval (list <code>S</code>) and inside the consensus interval (list <code>T</code>), excluding itself. At each prefix depth <code>d = 1, …, K</code>, let <code>A_d = |S_{1:d} ∩ T_{1:d}| / d</code> be the fraction of shared neighbors in the top <code>d</code>. Given persistence parameter <code>p ∈ (0, 1)</code>, finite-depth normalized RBO is:</p>
+
+<p style="text-align: center; font-family: 'SF Mono', Menlo, monospace; font-size: 15.5px; background: #f8fafc; padding: 10px 14px; border-radius: 6px; border: 1px solid #e5e7eb;">
+  RBO_p(S, T) = [(1 − p) / (1 − p^K)] · Σ_{d=1..K} p^{d−1} · A_d
+</p>
+
+<p>averaged across all <code>N = 2,000</code> held-out scenes (we use <code>p = 0.95, K = 100</code>).</p>
+
+<p><strong>In plain English (for <code>p = 0.95</code>):</strong> Imagine walking down both nearest-neighbor lists one rank at a time, flipping a biased coin at each step with a 95% chance of continuing and a 5% chance of stopping — an average walk of <code>1 / (1 − 0.95) = 20</code> neighbors. <strong>RBO is the expected fraction of shared neighbors at the depth where you stop</strong> (<code>1.0</code> for identical rankings, <code>&lt; 0.01</code> for random lists). Agreeing on #1–#5 neighbors counts far more than agreeing on #80–#90, and there is no brittle cutoff cliff at a single <code>k</code>.</p>
+
+<figure>
+  <img src="assets/10_fig2b_rbo_coco.png" />
+  <figcaption>Figure 2b. MS COCO 10k — All 12 models vs. leave-one-out GPA consensus under 10×10 dimension-interval RBO (<code>p = 0.95</code>, top-100, held-out <code>N = 2,000</code>).</figcaption>
+</figure>
+
+<figure>
+  <img src="assets/11_fig2c_rbo_planetscope.png" />
+  <figcaption>Figure 2c. PlanetScope 10k — All 12 models vs. leave-one-out GPA consensus under 10×10 dimension-interval RBO (<code>p = 0.95</code>, top-100, held-out <code>N = 2,000</code>).</figcaption>
+</figure>
+
+<figure>
+  <img src="assets/12_fig2d_cumulative_rbo.png" />
+  <figcaption>Figure 2d. Accumulated dimension intervals (<code>0:4 → 0:512</code>): neighborhood RBO vs. leave-one-out consensus across all 12 models on MS COCO and PlanetScope.</figcaption>
+</figure>
+
+<p><strong>What these cleanest-yet plots show:</strong></p>
+<ul>
+  <li><strong>Null controls vanish completely:</strong> Even <code>RandViT-L</code> and <code>Raw 16×16</code> — which carried weak coarse color/brightness correlation in <code>0:4</code> under median cosine — collapse flat onto the floor under RBO (<code>0.01–0.02</code> on MS COCO; <code>0.01–0.05</code> on PlanetScope), leaving a 10×–20× gap below every trained encoder.</li>
+  <li><strong>Zero width asymmetry:</strong> Because RBO compares neighbor lists computed independently inside each interval, upper and lower triangles are completely symmetric across every model.</li>
+  <li><strong>Accumulated RBO pinpoints the exact edge of the Platonic core:</strong> In a single 4-d slice (<code>0:4</code>), 2,000 scenes are tightly crowded onto a 3-sphere so exact local ranks shuffle even when directions agree. As we accumulate dimensions (<code>0:4 → 0:8 → … → 0:64</code>), shared semantic axes untangle local neighborhoods and RBO climbs steeply — then <strong>peaks right at the core boundary (<code>0:64</code> on MS COCO, reaching <code>0.41–0.62</code>; <code>0:24–0:32</code> for vision on PlanetScope) and actually declines</strong> as shell dimensions (<code>64 → 512</code>) inject modality-private structure that degrades cross-model neighborhood agreement.</li>
+</ul>
+
+<h2>4. Ablations: Why Strict GPA (and Not PCA, Ridge, or Whitening) Matters</h2>
+
+<ol>
+  <li><strong>Raw Coords vs. Per-Model PCA vs. Strict GPA:</strong> Raw native coordinates have zero dimension-interval structure. Per-model PCA concentrates coarse variance into <code>0:4</code> but smears it off-diagonal past dim ~16 and fails direct interval-to-interval alignment because signs and rotations don't match (diagonal median cosine <code>0.07–0.44</code>). Strict GPA snaps the shared geometry onto a crisp diagonal from <code>0:4</code> to <code>256:512</code> and unlocks direct median cosine <code>0.93–0.99</code> with zero per-interval refitting.</li>
+</ol>
+
+<figure>
+  <img src="assets/13_fig3_gpa_ablation.png" />
+  <figcaption>Figure 3. Ablation: Raw Native Coords vs. Per-Model PCA Only vs. Strict GPA.</figcaption>
+</figure>
+
+<ol start="2">
+  <li><strong>Strict GPA vs. Non-Rigid Maps (<code>Ridge</code> &amp; <code>Whitened Procrustes</code>):</strong> On real cross-modal pairs (<code>So400M(I) → EG2(T)*</code>), strict GPA beats both Ridge and Whitened Procrustes. Meanwhile, on the untrained <code>RandViT-L</code> null, Ridge and Whitening <strong>inflate fake retrieval 3×–8×</strong> by amplifying tiny random-projection directions.</li>
+</ol>
+
+<figure>
+  <img src="assets/14_table2_strict_vs_nonrigid.png" />
+  <figcaption>Table 2. Strict GPA vs. Ridge and Whitened Procrustes on real pairs and the untrained <code>RandViT-L</code> null. Each cell shows held-out Recall@10 with Mean Retrieval Rank <code>S</code> in parentheses, and bracketed multiples show R@10 inflation relative to Strict GPA.</figcaption>
+</figure>
+
+<ol start="3">
+  <li><strong>One Shared Space Matches Pairwise Maps (Chaining):</strong> Answering <em>Plato's Key</em> (Nov 2026)'s closing Figure 6 question, chaining rigid rotations (<code>A → B → C</code>) retains <strong>99.8%–100.5%</strong> of direct <code>A → C</code> retrieval rank across all four cross-modal chains in both domains — and routing through our single shared GPA consensus <code>U</code> matches direct pairwise Procrustes on <code>S</code> (<code>100.0%–100.5%</code>) while slightly edging it out on <code>R@10</code> across 7 of 8 chains.</li>
+</ol>
+
+<h2>5. Practical Payoffs: Retrieval Stops Growing Where the Core Ends</h2>
+
+<p>Evaluating prefix <code>0:k</code> retrieval in GPA space ties our dimension intervals directly to downstream performance: <strong>cross-modal retrieval saturates right at the edge of the Platonic core (<code>k = 64–128</code> dimensions)</strong> in both MS COCO and PlanetScope. Adding dimensions beyond <code>128</code> buys virtually zero cross-modal retrieval gain because those higher dimension intervals contain only modality-private and model-specific residuals:</p>
+
+<figure>
+  <img src="assets/15_fig4_prefix_retrieval.png" />
+  <figcaption>Figure 4. Cross-modal retrieval saturation in strict GPA space.</figcaption>
+</figure>
+
+<p>Even better, because rigid GPA makes independent encoders functionally interchangeable:</p>
+<ul>
+  <li><strong>Zero-training multi-model ensembles:</strong> Averaging GPA-aligned <code>So400M + EG2* + DINOv2</code> reaches <code>R@10 = 0.803</code> (<code>S = 0.995</code>) on MS COCO 5k test and <code>0.465</code> tag mAP on PlanetScope — matching a fine-tuned VLM with zero gradient steps.</li>
+  <li><strong>"Dark retrieval" (gallery swapping):</strong> Keeping <code>So400M</code>'s text queries completely untouched and swapping in GPA-rotated <code>EG2 (I)*</code> rescues <strong>28.2%</strong> of <code>So400M</code>'s top-10 misses on MS COCO (<code>10.5%</code> on PlanetScope); swapping in pure-vision <code>DINOv2 (I)</code> rescues <strong>18.9%</strong> (<code>7.7%</code> on PlanetScope).</li>
+</ul>
+
+<h2>6. Conclusion: The Core and the Shell</h2>
+
+<p>The debate around the Platonic Representation Hypothesis often gets framed as a binary: either independent models converge to the same representation, or they don't. Slicing a strictly rigid GPA space into orthogonal dimension intervals shows that reality has a much sharper — and more useful — anatomy: <strong>a compact Platonic core wrapped in a thick, modality-private shell.</strong></p>
+
+<ul>
+  <li><strong>The Core:</strong> Across both natural photography and uncontaminated 3 m satellite imagery, there is always a compact set of leading dimensions (<code>0:64</code> on MS COCO; <code>0:16</code> on PlanetScope) where independently trained vision and language models line up <em>remarkably tightly</em> under nothing more than a shift, a single global scale, and a rigid rotation (<code>0.84–0.98</code> median cosine). This is the geometry that drives cross-modal retrieval — and it is small enough that retrieval stops improving once you leave it.</li>
+  <li><strong>The Transition:</strong> Moving outward into intermediate dimension intervals, convergence softens from universal to moderate. Shared semantic detail thins out, vision-to-vision and text-to-text pairs stay coherent longer than cross-modal pairs, and model capacity begins to separate which encoders track the consensus deepest.</li>
+  <li><strong>The Shell:</strong> In the high-dimensional tail, cross-modal alignment fades smoothly toward zero — these dimensions simply stop lining up across modalities, carrying fine visual texture, lexical phrasing, and architecture-specific residuals that stay private to their own modality or model.</li>
+</ul>
+
+<p>That core-and-shell geometry is easy to miss if you collapse a 1,000-dimensional embedding into a single scalar — and even easier to fabricate if you allow non-rigid maps like ridge regression or whitening to stretch noisy shell dimensions until even an untrained network looks aligned. Under strict rigid transformations, the picture is unmistakable: vision and language do not share all 1,000 dimensions, but they do share a clean, low-dimensional, interchangeable core — and knowing exactly where that core ends tells you how much geometry is truly universal, where retrieval saturates, and how far zero-training model alignment can go.</p>
+
+<h2>References</h2>
+
+<ol style="font-size: 15.5px; line-height: 1.55; color: #374151;">
+  <li>Huh, M., Cheung, B., Wang, T., &amp; Isola, P. (2024). <a href="https://arxiv.org/abs/2405.07987"><em>The Platonic Representation Hypothesis</em></a>. ICML 2024.</li>
+  <li>Hazy Research (2026). <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key"><em>Plato's Key</em></a>. Stanford Hazy Research Blog, Nov 25, 2026.</li>
+  <li>Divergent Labs (2026). <a href="https://divergentlabs.xyz/blog/platos-imprint"><em>Plato's Imprint</em></a>. Divergent Labs Blog, Nov 2026.</li>
+  <li><em>Multi-Way Representation Alignment</em> (2026). <a href="https://arxiv.org/abs/2602.06205">arXiv:2602.06205</a>.</li>
+  <li>Schönemann, P. H. (1966). <em>A generalized solution of the orthogonal Procrustes problem</em>. Psychometrika, 31(1), 1–10.</li>
+  <li>Gower, J. C. (1975). <em>Generalized Procrustes analysis</em>. Psychometrika, 40(1), 33–51.</li>
+  <li>Grave, E., Joulin, A., &amp; Berthet, Q. (2018). <a href="https://arxiv.org/abs/1805.11222"><em>Unsupervised Alignment of Embeddings with Wasserstein Procrustes</em></a>. AISTATS 2019.</li>
+  <li>Moschella, L., Maiorca, V., Fumero, M., Norelli, A., Locatello, F., &amp; Rodolà, E. (2023). <a href="https://arxiv.org/abs/2209.15430"><em>Relative Representations Enable Zero-Shot Latent Space Communication</em></a>. ICLR 2023.</li>
+  <li>Kornblith, S., Norouzi, M., Lee, H., &amp; Hinton, G. (2019). <a href="https://arxiv.org/abs/1905.00414"><em>Similarity of Neural Network Representations Revisited</em></a> (Linear CKA). ICML 2019.</li>
+  <li>Williams, A. H., Kunz, E., Kornblith, S., &amp; Linderman, S. W. (2021). <a href="https://arxiv.org/abs/2110.14739"><em>Generalized Shape Metrics on Neural Representations</em></a>. NeurIPS 2021.</li>
+  <li>Liang, W., Zhang, Y., Kwon, Y., Yeung, S., &amp; Zou, J. (2022). <a href="https://arxiv.org/abs/2203.02053"><em>Mind the Gap: Understanding the Modality Gap in Multi-modal Contrastive Representation Learning</em></a>. NeurIPS 2022.</li>
+  <li>Gao, P., Trautmann, E., Yu, B., Santhanam, G., Ryu, S., Shenoy, K., &amp; Ganguli, S. (2017). <a href="https://doi.org/10.1101/214262"><em>A theory of multineuronal dimensionality, dynamics and measurement</em></a> (Participation Ratio). bioRxiv.</li>
+  <li>Webber, W., Moffat, A., &amp; Zobel, J. (2010). <em>A similarity measure for indefinite rankings</em> (Rank-Biased Overlap). ACM Transactions on Information Systems (TOIS), 28(4), Article 20.</li>
+</ol>
+
+</body>
+</html>
