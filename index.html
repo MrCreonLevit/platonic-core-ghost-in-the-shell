@@ -61,7 +61,7 @@
 <p>Connect each scene to its twin in the other models with a tiny elastic spring. Strict GPA does three things:</p>
 <ol>
   <li><strong>Center</strong> each cloud at the origin (<code>x − μ</code>).</li>
-  <li><strong>Scale</strong> each cloud by a single global scale so all clouds share the same radius.</li>
+  <li><strong>Scale</strong> each cloud by a single global scalar so every cloud has the same <strong>root-mean-square (RMS) spread</strong> from the origin (unit total variance) — preserving its exact shape.</li>
   <li><strong>Rotate</strong> each rigid cloud until the total energy stored in all the springs is minimized, then run <strong>one shared PCA rotation</strong> on the average cloud (the <em>consensus</em> <code>U</code>) and apply that exact same rotation to every model.</li>
 </ol>
 
