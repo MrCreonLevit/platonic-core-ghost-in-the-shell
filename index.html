@@ -227,7 +227,7 @@
   <figcaption>Figure 4. Cross-modal retrieval saturation in strict GPA space.</figcaption>
 </figure>
 
-<p>Even better, because rigid GPA makes independent encoders functionally interchangeable:</p>
+<p>Even better, because rigid GPA makes independent encoders approximately interchangeable inside the core:</p>
 <ul>
   <li><strong>Zero-training multi-model ensembles:</strong> Averaging GPA-aligned <code>So400M + EG2* + DINOv2</code> reaches <code>R@10 = 0.803</code> (<code>S = 0.995</code>) on MS COCO 5k test (beating native <code>So400M</code>'s <code>0.794</code>) and <code>0.465</code> tag mAP on PlanetScope — matching a LoRA-fine-tuned <code>SigLIP2-SO400M</code> trained on 50k PlanetScope chips, with zero gradient steps.</li>
   <li><strong>"Dark retrieval" (gallery swapping):</strong> Keeping <code>So400M</code>'s text queries completely untouched and swapping in GPA-rotated <code>EG2 (I)*</code> reaches <code>R@10 = 0.772</code> vs. <code>0.794</code> native on MS COCO (<code>0.299</code> vs. <code>0.419</code> on PlanetScope) while rescuing <strong>28.2%</strong> of <code>So400M</code>'s top-10 misses on MS COCO (<code>10.5%</code> on PlanetScope); swapping in pure-vision <code>DINOv2 (I)</code> reaches <code>0.436</code> on MS COCO (<code>0.210</code> on PlanetScope) while rescuing <strong>18.9%</strong> of misses (<code>7.7%</code> on PlanetScope). An outright swap isn't a free drop-in win on its own because it also loses some of <code>So400M</code>'s hits — rather, it proves that <code>So400M</code>'s untouched text encoder can read real, complementary visual signal out of never-co-trained vision models through a single rigid rotation, which GPA ensembling harvests.</li>
