@@ -18,6 +18,11 @@
   p.subtitle { font-style: italic; color: #4b5563; font-size: 19px; margin-top: 0; margin-bottom: 16px; }
   .byline { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 14.5px; line-height: 1.45; color: #4b5563; margin-bottom: 26px; padding-bottom: 14px; border-bottom: 1px solid #e5e7eb; }
   .byline strong { color: #111827; font-weight: 600; }
+  .paper-links { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .paper-btn { display: inline-block; font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 14px; font-weight: 600; text-decoration: none; padding: 6px 14px; border-radius: 6px; background: #111827; color: #ffffff !important; border: 1px solid #111827; }
+  .paper-btn:hover { background: #1f2937; }
+  .paper-btn-secondary { background: #f3f4f6; color: #111827 !important; border: 1px solid #d1d5db; font-weight: 500; }
+  .paper-btn-secondary:hover { background: #e5e7eb; }
   code { font-family: "SF Mono", Menlo, monospace; font-size: 0.88em; background: #f3f4f6; padding: 1px 5px; border-radius: 4px; }
   figure { margin: 26px 0; text-align: center; }
   figure img, figure video { max-width: 100%; border-radius: 6px; border: 1px solid #e5e7eb; }
@@ -35,6 +40,10 @@
   <strong>M. Creon Levit</strong><br />
   Planet Labs PBC (AI Research Team)<br />
   Dec 2026
+  <div class="paper-links">
+    <a class="paper-btn" href="paper/paper.pdf">Read the Paper (PDF)</a>
+    <a class="paper-btn paper-btn-secondary" href="paper/paper.tex">LaTeX Source</a>
+  </div>
 </div>
 
 <figure>

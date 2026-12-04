@@ -1,0 +1,457 @@
+\documentclass[11pt]{article}
+
+\usepackage[top=0.75in,bottom=0.85in,left=0.95in,right=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[hypcap=false,font=small]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\med}{median}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Sim}{\mathrm{Sim}}
+\newcommand{\RBO}{\mathrm{RBO}}
+\newcommand{\CKA}{\mathrm{CKA}}
+\newcommand{\PR}{\mathrm{PR}}
+\newcommand{\CosW}{\mathrm{Cos}_{\mathrm{within}}}
+\newcommand{\CosC}{\mathrm{Cos}_{\mathrm{cross}}}
+
+\title{\textbf{A Platonic Core and a Ghost in the Shell:\\
+Multi-Scale Rigid Alignment Across Vision and Language Encoders}}
+
+\author{
+  M.\ Creon Levit \\
+  Planet Labs PBC (AI Research Team)
+}
+
+\date{December 2026\vspace{-1.2em}}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+  \begin{minipage}{\textwidth}
+    \centering
+    \includegraphics[width=0.84\textwidth]{../assets/01_hero_teaser.png}
+    \vspace{-0.5em}
+    \captionof{figure}{\textbf{The Platonic Core and the Modality-Private Shell on MS COCO 10k ($N = 5{,}000$ held-out).}
+    \textbf{Panel A (left):} Cross-modal alignment $\CosC(r,c)$, averaged across all nine vision--text pairs of our symmetric 6-model strict GPA base. Alignment is bright in low dimensions ($0{:}32$) and fades away at higher dimensions.
+    \textbf{Panel B (right):} Modality-private shell excess $\CosW(r,c) - \CosC(r,c)$ on the exact same global alignment, metric, and linear color scale $[0, 0.90]$. The shell is dark inside the core ($0{:}16$) and peaks across $32{:}256$.
+    Diagonal entries use the single global GPA rotation directly with zero per-interval refitting; off-diagonal entries use fit-split orthogonal Procrustes to bridge unequal interval widths.}
+    \label{fig:hero}
+  \end{minipage}
+\end{center}
+\vspace{-0.8em}
+
+\begin{abstract}
+Studies of the Platonic Representation Hypothesis (PRH) typically summarize alignment as a single scalar or rely on non-rigid maps (ridge regression, whitening, CCA, or learned projections) that distort internal geometry and inflate similarity even for untrained networks.
+We instead ask a multi-scale question under the strictest meaningful transformation group, $\Sim(n)$ (per-encoder centering, a single scalar scale per encoder, and rigid orthogonal rotation): \emph{across how many dimensions do independent encoders align, and what resides in the rest?}
+
+Using Generalized Procrustes Analysis (GPA) to place six base encoders (three vision, three text) into one variance-ordered orthogonal frame—and projecting six held-out and null-control encoders via single out-of-sample rigid rotations—we evaluate 12 encoders across natural photography (MS COCO 10k) and uncontaminated 2026 satellite imagery (PlanetScope 10k).
+
+Slicing the shared frame into orthogonal intervals exposes a sharp two-regime anatomy: a compact \textbf{Platonic Core} where vision and language models converge and cross-modal retrieval saturates, surrounded by a high-dimensional \textbf{Modality-Private Shell} where cross-modal alignment fades away while within-modality encoders continue to share fine-scale global and local neighborhood structure out to 256--512 dimensions.
+An exact three-way Procrustes ANOVA over equal 4-dimensional intervals places the Core--Shell crossover near dimension ${\approx}76$ on MS COCO and ${\approx}22$ on PlanetScope, remaining qualitatively invariant under controlled non-uniform stretching ($\alpha$-Procrustes).
+\end{abstract}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+A growing body of work following the Platonic Representation Hypothesis (PRH)~\citep{huh2024platonic,hazy2026platoskey,divergent2026platosimprint,multiway2026} argues that neural networks trained independently on different architectures, objectives, and modalities converge toward similar geometric representations of the world.
+
+Yet two methodological habits obscure what that convergence actually looks like.
+First, representational similarity is usually collapsed into a single scalar over an entire $768$- to $1{,}536$-dimensional vector, hiding whether models agree across all dimensions or only inside a low-dimensional subspace.
+Second, many alignment protocols allow non-rigid linear or nonlinear maps—whitening, canonical correlation analysis (CCA), ridge regression, or learned projections—that rescale arbitrary directions, breaking internal distances and manufacturing substantial apparent similarity even for untrained random-weight networks.
+
+In this paper, we measure representational convergence across \emph{scale} (orthogonal dimension intervals) while restricting every encoder strictly to the similarity group $\Sim(n)$: a translation, a single scalar scale per encoder, and an orthogonal rotation (or reflection).
+Inspired by \citet{multiway2026}, we use Generalized Procrustes Analysis (GPA)~\citep{gower1975generalized} to align a symmetric set of vision and language encoders into one shared coordinate frame ordered by descending consensus variance, then project held-out encoders—including a pure CNN, a held-out multimodal encoder, and three null controls—into that frozen frame via a single out-of-sample orthogonal Procrustes rotation~\citep{schonemann1966generalized}.
+
+Evaluating 12 encoders across two complementary domains—MS COCO 10k natural photography and strictly uncontaminated 2026 PlanetScope 3\,m/pixel satellite imagery—yields four main findings:
+\begin{enumerate}
+  \item \textbf{A compact Platonic Core:} Independent vision and language models—including pure-vision DINOv2-L and pure-CNN ConvNeXt-L against pure-text encoders with zero paired multimodal training—lock onto a sharp, variance-ordered diagonal in leading dimensions ($0{:}64$ on MS COCO; $0{:}16$ on PlanetScope), achieving zero-refit held-out median cosines of $0.84\text{--}0.92$ in $0{:}4$.
+  \item \textbf{A Modality-Private Shell (``Ghost in the Shell''):} Beyond the core, cross-modal alignment decays smoothly toward zero, yet independent encoders of the \emph{same} modality (vision--vision and text--text) retain strong global cosine and local neighborhood (Rank-Biased Overlap) agreement deep into dimensions $64\text{--}512$.
+  \item \textbf{Equal-width Procrustes ANOVA verification:} Decomposing equal 4-dimensional intervals into Cross-Modal Core ($\CosC$), Modality-Private Shell ($\CosW - \CosC$), and Encoder-Private Noise ($1 - \CosW$) confirms that the Shell overtakes the Core near dimension ${\approx}76$ (MS COCO, peaking at $+0.36$) and dimension ${\approx}22$ (PlanetScope, peaking at $+0.47$).
+  \item \textbf{Strict $\Sim(n)$ discipline matters:} Non-rigid maps (ridge regression and whitened Procrustes) inflate retrieval on an untrained random ViT by $3\times\text{--}8\times$ while underperforming strict GPA on real cross-modal pairs. Meanwhile, cross-modal prefix retrieval saturates right at the edge of the Platonic core ($64\text{--}128$ dims).
+\end{enumerate}
+
+% ============================================================================
+\section{Method: Multi-Scale Strict GPA and Evaluation Metrics}
+\label{sec:method}
+
+Let $\{X_m^{\mathrm{fit}} \in \R^{N_{\mathrm{fit}} \times d_m}\}_{m=1}^{M}$ and $\{X_m^{\mathrm{eval}} \in \R^{N_{\mathrm{eval}} \times d_m}\}_{m=1}^{M}$ denote the embeddings of $M$ base encoders on disjoint fit and held-out evaluation splits of $N_{\mathrm{fit}}$ and $N_{\mathrm{eval}}$ paired scenes (images paired with captions).
+
+\subsection{Similarity Standardization and Strict \texorpdfstring{$M$}{M}-Way GPA}
+\label{sec:gpa}
+
+Every transform is fit strictly on the fit split and applied unchanged to the held-out split.
+For each encoder $m$, we first apply a similarity-preserving standardization:
+\begin{equation}
+  \tilde{X}_m^{\mathrm{fit}} = \frac{X_m^{\mathrm{fit}} - \mathbf{1}\mu_m^\top}{s_m},
+  \qquad
+  \tilde{X}_m^{\mathrm{eval}} = \frac{X_m^{\mathrm{eval}} - \mathbf{1}\mu_m^\top}{s_m},
+  \label{eq:std}
+\end{equation}
+where $\mu_m = \frac{1}{N_{\mathrm{fit}}} \sum_{i=1}^{N_{\mathrm{fit}}} (X_m^{\mathrm{fit}})_i \in \R^{d_m}$ is the fit-split mean and $s_m = \big(\frac{1}{N_{\mathrm{fit}}} \|X_m^{\mathrm{fit}} - \mathbf{1}\mu_m^\top\|_F^2\big)^{1/2} > 0$ normalizes the mean squared norm to unity.
+Because $s_m$ is a single scalar per encoder (uniform across all dimensions of $m$), \eqref{eq:std} preserves every internal angle and pairwise distance ratio within encoder $m$.
+
+To compare encoders of differing native widths $d_m \le D_{\max} = \max_k d_k$, we embed each $\tilde{X}_m$ isometrically into $\R^{D_{\max}}$ via zero-padding on the right (equivalently, seeking semi-orthogonal matrices $Q_m \in \R^{d_m \times D_{\max}}$ with $Q_m^\top Q_m = I_{d_m}$).
+Strict Generalized Procrustes Analysis~\citep{gower1975generalized} minimizes the total squared discrepancy (``spring energy'') around the shared consensus $U = \frac{1}{M}\sum_{m=1}^{M} \tilde{X}_m^{\mathrm{fit}} Q_m$:
+\begin{equation}
+  \min_{\{Q_m :\, Q_m^\top Q_m = I_{d_m}\}}
+  \sum_{m=1}^{M} \big\| \tilde{X}_m^{\mathrm{fit}} Q_m - U \big\|_F^2.
+  \label{eq:gpa_obj}
+\end{equation}
+We solve~\eqref{eq:gpa_obj} by alternating exact orthogonal Procrustes updates~\citep{schonemann1966generalized}: holding $U$ fixed, each $Q_m$ is updated from the thin singular value decomposition $(\tilde{X}_m^{\mathrm{fit}})^\top U = L_m \Sigma_m R_m^\top$ as $Q_m \leftarrow L_m R_m^\top$, followed by recomputing $U$.
+After convergence, we compute one shared orthogonal PCA rotation $V_U \in O(D_{\max})$ from the right singular vectors of the converged consensus $U = W_U \Sigma_U V_U^\top$ (ordered by descending singular values $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_{D_{\max}}$), and apply $V_U$ identically to every encoder: $Q_m \leftarrow Q_m V_U$.
+Because $V_U$ is orthogonal, this final rotation leaves the GPA objective~\eqref{eq:gpa_obj} invariant while ordering all $D_{\max}$ coordinates from highest to lowest shared consensus energy.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}{0.96\textwidth}
+\hrule height 1.0pt
+\vspace{4pt}
+\noindent\textbf{Algorithm 1:} Strict $\Sim(n)$ Generalized Procrustes Analysis and Out-of-Sample Extension (\texttt{GPA-ADD})
+\vspace{4pt}
+\hrule height 0.5pt
+\vspace{4pt}
+\small
+\noindent\textbf{Input:} Base fit embeddings $\{X_m^{\mathrm{fit}}\}_{m=1}^M$, held-out embeddings $\{X_m^{\mathrm{eval}}\}_{m=1}^M$, optional held-out encoder $(X_{\mathrm{new}}^{\mathrm{fit}}, X_{\mathrm{new}}^{\mathrm{eval}})$.
+\begin{enumerate}\itemsep=2pt
+  \item Standardize each encoder by~\eqref{eq:std} on the fit split; set $D_{\max} = \max_m d_m$.
+  \item Initialize $U^{(0)} \in \R^{N_{\mathrm{fit}} \times D_{\max}}$ as the zero-padded standardized reference encoder.
+  \item \textbf{For} $t = 1, \dots, T_{\max}$ (until convergence):
+  \begin{enumerate}\itemsep=1pt
+    \item For each $m = 1, \dots, M$, compute thin SVD $(\tilde{X}_m^{\mathrm{fit}})^\top U^{(t-1)} = L_m \Sigma_m R_m^\top$ and set $Q_m \leftarrow L_m R_m^\top$.
+    \item Update consensus $U^{(t)} \leftarrow \frac{1}{M}\sum_{m=1}^{M} \tilde{X}_m^{\mathrm{fit}} Q_m$.
+  \end{enumerate}
+  \item Compute consensus SVD $U^{(T)} = W_U \Sigma_U V_U^\top$ with descending singular values $\sigma_1 \ge \dots \ge \sigma_{D_{\max}}$.
+  \item Apply shared rotation $Q_m \leftarrow Q_m V_U$ for all $m$, and $U^{\mathrm{fit}} \leftarrow U^{(T)} V_U$.
+  \item \textbf{Out-of-sample \texttt{GPA-ADD}:} For any held-out encoder $X_{\mathrm{new}}$, standardize by~\eqref{eq:std}, compute thin SVD $(\tilde{X}_{\mathrm{new}}^{\mathrm{fit}})^\top U^{\mathrm{fit}} = L \Sigma R^\top$, and set $Q_{\mathrm{new}} = L R^\top$.
+  \item \textbf{Return} aligned held-out coordinates $Z_m^{\mathrm{eval}} = \tilde{X}_m^{\mathrm{eval}} Q_m$ (verified $\max_m \|Q_m^\top Q_m - I_{d_m}\|_\infty < 10^{-4}$).
+\end{enumerate}
+\vspace{2pt}
+\hrule height 1.0pt
+\end{minipage}
+\end{figure}
+
+\subsection{Out-of-Sample Extension (\texttt{GPA-ADD})}
+\label{sec:gpa_add}
+
+To test generalization to unseen architectures and null controls without contaminating the base consensus, any held-out encoder $X_{\mathrm{new}}$ is standardized via~\eqref{eq:std} and mapped into the frozen consensus $U^{\mathrm{fit}}$ by a single rigid rotation:
+\begin{equation}
+  Q_{\mathrm{new}} = \argmin_{Q^\top Q = I_{d_{\mathrm{new}}}} \big\| \tilde{X}_{\mathrm{new}}^{\mathrm{fit}} Q - U^{\mathrm{fit}} \big\|_F^2.
+  \label{eq:gpa_add}
+\end{equation}
+Throughout the paper, held-out models projected via \texttt{GPA-ADD} are marked with an asterisk ($^*$).
+
+\subsection{Multi-Scale Dimension Intervals and Evaluation Metrics}
+\label{sec:metrics}
+
+Given aligned held-out embeddings $Z_m \in \R^{N_{\mathrm{eval}} \times D_{\max}}$, we partition dimensions into disjoint orthogonal intervals $I_b = [a_b, c_b)$—either 10 logarithmic intervals ($0{:}4, 4{:}8, 8{:}12, 12{:}16, 16{:}24, 24{:}32, 32{:}64, 64{:}128, 128{:}256, 256{:}512$) or 128 equal-width 4-dimensional intervals ($0{:}4, 4{:}8, \dots, 508{:}512$).
+For each scene $i$ and interval $b$, let $\hat{z}_{m,i}^{(b)} = (Z_m)_{i, I_b} / \|(Z_m)_{i, I_b}\|_2$ be the unit-normalized slice.
+
+\paragraph{Pairwise and Group-Averaged Median Cosine Similarity.}
+For any two distinct encoders $(m, n)$ on the same interval $b$, we define their held-out \emph{pairwise median cosine} directly with zero per-interval refitting:
+\begin{equation}
+  c_{m,n}(b) = \med_{i \in \{1,\dots,N_{\mathrm{eval}}\}} \big\langle \hat{z}_{m,i}^{(b)},\, \hat{z}_{n,i}^{(b)} \big\rangle.
+  \label{eq:medcos}
+\end{equation}
+For off-diagonal interval pairs $(r, c)$ with $r \neq c$ in logarithmic heatmaps (where $|I_r| \neq |I_c|$), we fit a single orthogonal Procrustes map $R_{r \to c}$ on the fit split between the unit-normalized slices of $I_r$ and $I_c$ and evaluate the held-out median cosine $\med_i \langle \widehat{\hat{z}_{m,i}^{(r)} R_{r\to c}},\, \hat{z}_{n,i}^{(c)} \rangle$.
+(On equal-width grids, off-diagonal cells require no refit at all.)
+
+Given vision base set $\mathcal{V}$ ($|\mathcal{V}|=3$) and text base set $\mathcal{T}$ ($|\mathcal{T}|=3$), we define the \emph{group-averaged median cosine} (the arithmetic mean of per-pair medians) for within-modality and cross-modal pairs as:
+\begin{equation}
+  \CosW(b) = \frac{1}{6}\!\left(\sum_{\{u,v\}\subset\mathcal{V}} c_{u,v}(b) + \sum_{\{u,v\}\subset\mathcal{T}} c_{u,v}(b)\right),
+  \qquad
+  \CosC(b) = \frac{1}{9}\sum_{v \in \mathcal{V}} \sum_{t \in \mathcal{T}} c_{v,t}(b).
+  \label{eq:group_medcos}
+\end{equation}
+
+\paragraph{Three-Way Procrustes ANOVA Decomposition.}
+Following Gower's~\citep{gower1975generalized} application of classical analysis of variance~\citep{fisher1925statistical} to GPA-aligned configurations, \eqref{eq:group_medcos} decomposes total unit-normalized alignment at every interval $b$ into three exact components summing identically to $1$:
+\begin{equation}
+  \underbrace{\CosC(b)}_{\text{Cross-Modal Core}}
+  \;+\;
+  \underbrace{\big(\CosW(b) - \CosC(b)\big)}_{\text{Modality-Private Shell}}
+  \;+\;
+  \underbrace{\big(1 - \CosW(b)\big)}_{\text{Encoder-Private Noise}}
+  \;=\; 1.
+  \label{eq:anova}
+\end{equation}
+Because every term is estimated strictly from pairs of \emph{distinct} encoders,~\eqref{eq:anova} avoids the finite-sample self-variance bias that affects sample-to-consensus variance ratios.
+
+\paragraph{Local Neighborhood Agreement: Finite-Depth RBO.}
+To probe local, nonlinear neighborhood structure without a brittle hard cutoff at a single $k$, we compute finite-depth normalized Rank-Biased Overlap~\citep{webber2010similarity}.
+For each held-out scene $i$, let $S_i$ and $T_i$ be the top-$K$ nearest-neighbor lists (excluding $i$) in Model A's interval $I_r$ and Model B's interval $I_c$, and let $A_d(i) = |S_{i,1:d} \cap T_{i,1:d}| / d$.
+With persistence parameter $p \in (0, 1)$, we report the held-out mean:
+\begin{equation}
+  \RBO_p = \frac{1}{N_{\mathrm{eval}}} \sum_{i=1}^{N_{\mathrm{eval}}}
+  \frac{1 - p}{1 - p^K} \sum_{d=1}^{K} p^{d-1} A_d(i),
+  \label{eq:rbo}
+\end{equation}
+using $p = 0.95$ (expected evaluation depth $1/(1-p) = 20$) and $K = 100$.
+
+\paragraph{Auxiliary Metrics.}
+We cross-check all findings against:
+(i) \textbf{Chance-Adjusted Mean Retrieval Rank} $S = 1 - \frac{2\,\mathbb{E}[\mathrm{rank}]}{N_{\mathrm{eval}}-1} \in [-1, 1]$ (where $\mathrm{rank} \in \{0, \dots, N_{\mathrm{eval}}-1\}$ is the 0-indexed rank of each scene's paired counterpart in the partner encoder, so $S=1$ is perfect retrieval and $S=0$ is random chance);
+(ii) \textbf{Linear CKA}~\citep{kornblith2019similarity}, $\CKA(A, B) = \|A_c^\top B_c\|_F^2 / (\|A_c^\top A_c\|_F \|B_c^\top B_c\|_F)$ for column-centered slices $A_c, B_c$;
+(iii) \textbf{Pairwise Spearman $\rho$}, the rank correlation between upper-triangular within-model cosine matrices; and
+(iv) \textbf{Participation Ratio}~\citep{gao2017theory}, $\PR(X) = (\sum_i \sigma_i^2)^2 / \sum_i \sigma_i^4$, measuring smooth effective dimensionality from the singular values $\{\sigma_i\}$ of centered $X$.
+
+% ============================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Two Complementary Domains.}
+We run the exact same $5{,}000$-fit / $5{,}000$-eval protocol on two 10k image--caption datasets:
+\begin{itemize}
+  \item \textbf{MS COCO 10k} (Karpathy validation fit / test evaluation): diverse natural photography, testing whether findings hold on standard multimodal benchmarks.
+  \item \textbf{PlanetScope 10k} (proprietary 3\,m/pixel satellite imagery paired with 2026 captions, split randomly $5{,}000 / 5{,}000$): strictly uncontaminated—none of these image--caption pairs appear in any evaluated model's pretraining corpus.
+\end{itemize}
+
+\paragraph{Symmetric 6-Model GPA Base and 6 Held-Out Encoders.}
+Our base GPA frame pairs three vision encoders—\texttt{SigLIP2-SO400M (I)}~\citep{tschannen2025siglip2}, \texttt{CLIP-L / RemoteCLIP (I)}~\citep{radford2021clip,liu2024remoteclip}, and pure-vision \texttt{DINOv2-L (I)}~\citep{oquab2024dinov2}—with three text encoders—\texttt{SigLIP2-SO400M (T)}, \texttt{CLIP-L / RemoteCLIP (T)}, and pure-text \texttt{E5-Large-v2 (T)}~\citep{wang2022e5}.
+Six additional encoders are held out of the consensus and projected via \texttt{GPA-ADD}~\eqref{eq:gpa_add}:
+three real encoders—\texttt{EmbeddingGemma-2 (I/T)}$^*$~\citep{deepmind2026eg2} and pure-CNN \texttt{ConvNeXt-Large (I)}$^*$~\citep{liu2022convnext}—and three null controls:
+(1) \texttt{RandViT-L (N)}$^*$, an untrained randomly initialized ViT-L/14 testing architectural inductive bias on real images;
+(2) \texttt{Raw 16$\times$16 (N)}$^*$, bilinearly downsampled $16{\times}16{\times}3$ RGB pixels flattened to $768$ dimensions (zero neural network), testing coarse color/luminance layout alone; and
+(3) \texttt{Shuffled (N)}$^*$, real \texttt{So400M (I)} embeddings with scene rows randomly permuted, preserving exact spectrum while destroying correspondence.
+Full architecture specifications appear in Appendix~\ref{app:roster}.
+
+% ============================================================================
+\section{Main Results: The Core and the Shell}
+\label{sec:results}
+
+\subsection{Global Geometry Across Dimension Intervals}
+\label{sec:global_bands}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../assets/05_fig1a_coco_6models.png}
+  \caption{\textbf{MS COCO 10k 6-model showcase (15 pairs):} $10{\times}10$ dimension-interval held-out median cosine similarity across VLM vision, pure ViT (\texttt{DINOv2-L}), pure CNN (\texttt{ConvNeXt-L}$^*$), VLM text, held-out text (\texttt{EG2}$^*$), and the untrained \texttt{RandViT-L}$^*$ null. PlanetScope 10k shows the same structure with a narrower cross-modal core (Appendix Figure~\ref{fig:ps_6models}).}
+  \label{fig:coco_6models}
+\end{figure}
+
+Figure~\ref{fig:coco_6models} shows the $10{\times}10$ median cosine heatmaps for six representative models on MS COCO 10k (the matching PlanetScope 10k grid appears in Appendix Figure~\ref{fig:ps_6models}).
+Two regimes separate cleanly:
+\begin{itemize}
+  \item \textbf{Inside the Platonic Core ($0{:}64$ on MS COCO; $0{:}16$ on PlanetScope):} Every pair of trained encoders locks onto a bright diagonal—including pairs that never shared multimodal training, such as pure-vision \texttt{DINOv2-L (I)} vs.\ \texttt{EG2 (T)}$^*$ ($0{:}4$ median cosine $0.92$ on COCO, $0.88$ on PlanetScope) and pure-CNN \texttt{ConvNeXt-L (I)}$^*$ vs.\ \texttt{EG2 (T)}$^*$ ($0.90$ / $0.84$). By contrast, untrained \texttt{RandViT-L}$^*$ is weak even in $0{:}4$ ($0.34\text{--}0.40$ on COCO) and drops near zero immediately past dimension 8, while \texttt{Shuffled}$^*$ stays at ${\approx}0.00$ everywhere.
+  \item \textbf{Outside the Core ($64{:}512$):} Cross-modal alignment decays steadily toward zero ($0.28 \to 0.13 \to 0.05$ for \texttt{DINOv2} $\leftrightarrow$ \texttt{EG2}$^*$). Yet same-modality pairs (\texttt{Vision--Vision} and \texttt{Text--Text}) remain brightly aligned along the diagonal deep into $64{:}512$, indicating substantial modality-private structure that does not cross between vision and text.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../assets/07_fig2_coco_vs_ps_4dim_curves.png}
+  \caption{\textbf{MS COCO (solid) vs.\ PlanetScope (dashed) across 128 equal 4-d intervals} ($0{:}4 \dots 508{:}512$) under four distinct alignment metrics (Median Cosine, Linear CKA, Spearman $\rho$, and Mean Retrieval Rank $S$). All four metrics trace the same coarse-to-fine decay and clean separation from null controls.}
+  \label{fig:four_metrics}
+\end{figure}
+
+Figure~\ref{fig:four_metrics} verifies that this coarse-to-fine spectrum is not an artifact of any single metric: Median Cosine, Linear CKA, Spearman $\rho$, and Mean Retrieval Rank $S$ all exhibit the exact same ordering across all 128 four-dimensional intervals on both domains.
+
+\paragraph{Why MS COCO has a wider core than PlanetScope.}
+Effective dimensionality measured by Participation Ratio (Appendix Figure~\ref{fig:pr_table}) explains the domain width difference directly: every trained encoder maintains healthy effective rank (ruling out 1D outlier-spike collapse~\citep{divergent2026platosimprint}), and in both domains the shared consensus $U$ is far more compact than any individual encoder.
+Critically, MS COCO's consensus Participation Ratio is nearly $5\times$ larger than PlanetScope's ($57.9$ vs.\ $11.7$), closely tracking the dimension at which cross-modal alignment begins to roll off in the heatmaps.
+
+\subsection{Consensus Spread vs.\ Spring Stretch in 512 Dimensions}
+\label{sec:springs}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../assets/09_fig2a_spring_vs_consensus.png}
+  \caption{\textbf{Consensus RMS spread $\sqrt{\mathbb{E}[U^2]}$ vs.\ GPA spring-stretch RMS $\sqrt{\mathbb{E}[(Z_m - U)^2]}$} across equal 4-d intervals for the 6-model strict GPA base ($N = 5{,}000$ held-out). The curves cross at dim ${\approx}92$ (MS COCO) and dim ${\approx}34$ (PlanetScope).}
+  \label{fig:springs}
+\end{figure}
+
+Figure~\ref{fig:springs} directly plots the GPA objective's two competing terms across equal 4-d intervals: the consensus RMS spread $\sqrt{\mathbb{E}[U^2]}$ against the residual ``spring stretch'' RMS $\sqrt{\mathbb{E}[(Z_m - U)^2]}$.
+Inside the core, consensus spread exceeds spring stretch by ${\approx}2.8\times$ as all six encoders agree tightly.
+The two curves cross near dimension ${\approx}92$ on MS COCO and ${\approx}34$ on PlanetScope; beyond that boundary, residual disagreement dominates and the consensus collapses toward the $1/\sqrt{M-1} = 1/\sqrt{5} \approx 0.45$ random-direction cancellation limit.
+
+\subsection{Local Neighborhood Structure (RBO) and the Ghost in the Shell}
+\label{sec:rbo}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../assets/10_fig2b_rbo_coco.png}
+  \caption{\textbf{MS COCO 10k local neighborhood agreement:} $10{\times}10$ dimension-interval pairwise $\RBO_{0.95}$ (top-100, $N = 5{,}000$ held-out, zero per-cell fitting). Same-modality pairs (\texttt{T$\leftrightarrow$T} and \texttt{I$\leftrightarrow$I}) light up strongly in higher dimensions ($32{:}512$), while cross-modal (\texttt{V$\leftrightarrow$T}) and null controls remain dark. PlanetScope 10k appears in Appendix Figure~\ref{fig:rbo_ps}.}
+  \label{fig:rbo_coco}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../assets/12_fig2d_cumulative_rbo.png}
+  \caption{\textbf{Accumulated prefix neighborhood RBO ($0{:}4 \to 0{:}512$)} against the leave-one-out GPA consensus across all 12 models on MS COCO and PlanetScope ($N = 5{,}000$). Accumulated RBO climbs sharply through the core, peaks near the core boundary ($0{:}64\text{--}0{:}128$ on COCO; $0{:}32\text{--}0{:}64$ for vision on PlanetScope), and flattens or declines as modality-private shell dimensions are added.}
+  \label{fig:cum_rbo}
+\end{figure}
+
+To test whether high-dimensional structure reflects genuine fine-scale neighborhoods rather than linear projections alone, Figures~\ref{fig:rbo_coco} and~\ref{fig:cum_rbo} report finite-depth $\RBO_{0.95}$ ($K = 100$) with zero per-cell fitting:
+\begin{itemize}
+  \item \textbf{Same-modality fine-scale neighborhoods persist deep into the shell:} In Figure~\ref{fig:rbo_coco}, the bright lower-right diagonals in \texttt{So400M(T) $\leftrightarrow$ EG2(T)}$^*$ and \texttt{DINOv2-L(I) $\leftrightarrow$ ConvNeXt-L(I)}$^*$ demonstrate that independent encoders of the same modality agree strongly on top-20 local neighbors in dimensions $32{:}512$, whereas cross-modal \texttt{V$\leftrightarrow$T} pairs remain near the floor.
+  \item \textbf{Null controls collapse:} Even \texttt{RandViT-L}$^*$ and \texttt{Raw 16$\times$16}$^*$—which show weak coarse color/brightness alignment under median cosine in $0{:}4$—fall to $0.006\text{--}0.011$ on MS COCO ($0.014\text{--}0.037$ on PlanetScope), $10\times\text{--}30\times$ below every trained encoder.
+  \item \textbf{Accumulated RBO locates the core edge:} Accumulating prefixes $0{:}4 \to 0{:}512$ against the leave-one-out consensus (Figure~\ref{fig:cum_rbo}) climbs steeply through the core and peaks right at the core boundary ($0{:}64\text{--}0{:}128$ on COCO, reaching $0.30\text{--}0.56$; $0{:}32\text{--}0{:}64$ for vision on PlanetScope, $0.11\text{--}0.24$), before flattening or declining as modality-private shell dimensions enter.
+\end{itemize}
+
+\paragraph{Equal-width RBO check (projection crowding).}
+In logarithmic intervals, narrow 4-d slices darken the core under RBO because packing $5{,}000$ scenes onto $S^3$ crowds local neighbors so tightly that tiny angular perturbations shuffle top-20 ranks.
+Recomputing $\RBO_{0.95}$ on \textbf{equal 64-d intervals} ($0{:}64, 64{:}128, \dots, 448{:}512$) confirms this directly: $0{:}64$ becomes the brightest bin for every pair ($0.470$ for \texttt{T$\leftrightarrow$T}, $0.326$ for \texttt{I$\leftrightarrow$I}, $0.226$ for \texttt{V$\leftrightarrow$T}), yet past dimension 64 cross-modal \texttt{V$\leftrightarrow$T} collapses toward null ($0.088 \to 0.021$) while same-modality \texttt{T$\leftrightarrow$T} ($0.331 \to 0.077$) and \texttt{I$\leftrightarrow$I} ($0.218 \to 0.059$) remain $3\times\text{--}4\times$ higher ($10\times\text{--}35\times$ above null) all the way to $448{:}512$.
+
+\subsection{Equal-Width Three-Way Procrustes ANOVA}
+\label{sec:anova}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../assets/16_figA1_equal4d_core_shell_alignment.png}
+  \caption{\textbf{Three-way Procrustes ANOVA across 128 equal 4-d intervals ($N = 5{,}000$ held-out, 6-model strict GPA base).}
+  \emph{Top (A--B):} Raw within-modality alignment $\CosW$ (amber) vs.\ cross-modal alignment $\CosC$ (blue); the shaded vertical gap is the Modality-Private Shell.
+  \emph{Bottom (C--D):} Exact decomposition~\eqref{eq:anova} summing to $1$ at every interval. The Shell overtakes the Core at dim ${\approx}76$ (MS COCO, peaking at $+0.36$ near dim 98) and dim ${\approx}22$ (PlanetScope, peaking at $+0.47$ near dim 66).}
+  \label{fig:anova}
+\end{figure}
+
+To verify the full Core--Shell spectrum without changing metrics or bin widths, Figure~\ref{fig:anova} evaluates~\eqref{eq:group_medcos}--\eqref{eq:anova} uniformly across 128 equal 4-d intervals.
+In both domains, within-modality and cross-modal alignment start nearly together in $0{:}4$ ($0.89\text{--}0.95$) and then diverge sharply: cross-modal alignment decays steadily toward zero while the Modality-Private Shell ($\CosW - \CosC$) rises into a broad high-dimensional plateau, overtaking the Core at dimension ${\approx}76$ on MS COCO (peak $+0.36$ near dim 98) and dimension ${\approx}22$ on PlanetScope (peak $+0.47$ near dim 66).
+
+% ============================================================================
+\section{Ablations and Robustness}
+\label{sec:ablations}
+
+\subsection{Raw Coordinates vs.\ Per-Model PCA vs.\ Strict GPA}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../assets/13_fig3_gpa_ablation.png}
+  \caption{\textbf{Coordinate-frame ablation:} Raw Native Coordinates (Col.\ 1) vs.\ Per-Model PCA (Col.\ 2) vs.\ Strict GPA (Col.\ 3). Only Strict GPA aligns axes globally so that the zero-refit main diagonal lights up across scales.}
+  \label{fig:ablation}
+\end{figure}
+
+Figure~\ref{fig:ablation} isolates the role of GPA.
+Raw native coordinates exhibit no interval structure.
+Per-model PCA concentrates coarse variance into $0{:}4$ (visible under rotation-invariant CKA), but smears mid-rank shared axes off-diagonal past dimension ${\approx}16$ and leaves direct zero-refit diagonal cosines near zero ($-0.31$ to $+0.15$) due to arbitrary unaligned rotations and signs.
+Strict GPA aligns all models into one frame, snapping shared structure onto the zero-refit diagonal from $0{:}4$ ($0.85\text{--}0.99$) through $256{:}512$.
+
+\subsection{Strict GPA vs.\ Non-Rigid Maps}
+\label{sec:nonrigid}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../assets/14_table2_strict_vs_nonrigid.png}
+  \caption{\textbf{Strict GPA vs.\ non-rigid linear maps (Ridge and Whitened Procrustes)} on real cross-modal pairs and the untrained \texttt{RandViT-L} null. Non-rigid maps inflate fake retrieval on the untrained null by $3\times\text{--}8\times$ while underperforming Strict GPA on real pairs.}
+  \label{fig:nonrigid}
+\end{figure}
+
+Figure~\ref{fig:nonrigid} compares strict GPA against Ridge regression and Whitened Procrustes.
+On real cross-modal pairs (\texttt{So400M(I)} $\to$ \texttt{EG2(T)}$^*$), strict GPA outperforms both non-rigid alternatives.
+On the untrained \texttt{RandViT-L} null, however, Ridge and Whitening inflate fake Recall@10 by $3\times\text{--}8\times$ by amplifying low-variance random-projection directions.\footnote{We also tested a controlled middle ground—Williams et al.'s~\citep{williams2021generalized} $\alpha$-Procrustes partial whitening at $\alpha = 0.5$ with maximum per-axis stretch hard-capped at $5\times$, fit strictly on the 5k fit split (Appendix~\ref{app:robustness}, Figure~\ref{fig:alpha_curves}). Moderate stretching modestly brightens the mid-core by $+0.07\text{--}0.11$ in dims $4{:}64$ and shifts the Core--Shell crossover from dim ${\approx}76 \to 88$ (MS COCO) and ${\approx}22 \to 28$ (PlanetScope), while leaving the deep Shell ($64{:}512$) virtually unchanged ($+0.36$ COCO, $+0.49$ PlanetScope) and also lifting \texttt{RandViT-L}. We therefore retain strict $\Sim(n)$ GPA ($\alpha = 1.0$) as our primary method.}
+
+\subsection{Transitivity Through One Shared Frame (Chaining)}
+
+As a consistency check on whether a single shared GPA frame loses accuracy relative to bespoke pairwise rotations~\citep{hazy2026platoskey}, we evaluated chaining rigid rotations ($A \to B \to C$) across four cross-modal triples in both domains.
+Chaining retains $99.8\%\text{--}100.5\%$ of direct $A \to C$ retrieval rank $S$, and routing through the single shared GPA consensus $U$ matches direct pairwise Procrustes on $S$ ($100.0\%\text{--}100.5\%$) while slightly edging it out on Recall@10 across 7 of 8 chains.
+Similarly, a two-stage hierarchical robustness check—aligning vision and text models to separate within-modality consensuses first and then rigidly aligning the two consensuses—reproduces the Core identically and nudges the Shell up by only ${\approx}0.01$ across dims $64\text{--}256$ on both datasets.
+
+\subsection{Downstream Link: Prefix Retrieval Saturation at the Core Boundary}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../assets/15_fig4_prefix_retrieval.png}
+  \caption{\textbf{Cross-modal prefix retrieval ($0{:}k$) in strict GPA space.} Retrieval saturates right at the edge of the Platonic Core ($k = 64\text{--}128$) on both MS COCO and PlanetScope; adding shell dimensions beyond $128$ yields negligible cross-modal retrieval gain.}
+  \label{fig:prefix_ret}
+\end{figure}
+
+Finally, Figure~\ref{fig:prefix_ret} ties our geometric decomposition directly to downstream cross-modal retrieval.
+Evaluating prefix truncations $0{:}k$ in GPA coordinates shows that cross-modal retrieval saturates at $k = 64\text{--}128$ dimensions on both MS COCO and PlanetScope.
+Dimensions beyond $128$ add virtually zero cross-modal retrieval accuracy because they carry modality-private shell structure and encoder-specific residuals rather than shared cross-modal semantics.
+
+% ============================================================================
+\section{Discussion, Limitations, and Conclusion}
+\label{sec:conclusion}
+
+Our results refine the Platonic Representation Hypothesis from a single-scalar statement into a multi-scale geometric picture: under strict similarity invariance $\Sim(n)$, independently trained vision and language encoders share a \textbf{compact, low-dimensional Platonic Core} ($\sim 16\text{--}64$ dimensions depending on domain diversity) that drives cross-modal retrieval, wrapped in a thick \textbf{Modality-Private Shell} where cross-modal alignment vanishes while same-modality encoders continue to agree on fine-scale visual texture or lexical detail.
+
+\paragraph{Why cross-modal alignment fades past the core.}
+The divergence between $\CosW$ and $\CosC$ is not merely a geometric ``modality gap''~\citep{liang2022mind} removable by a translation or linear rescaling.
+Rather, it reflects an underlying information asymmetry: a short caption specifies only a few dozen coarse semantic dimensions, whereas a high-resolution photograph or satellite chip carries hundreds of dimensions of fine visual detail (and conversely, captions carry lexical and syntactic nuance absent from pixels).
+Even under $5\times$ partial whitening ($\alpha = 0.5$), the deep cross-modal tail past dimension 64 barely moves.
+
+\paragraph{Limitations and future work.}
+First, our fit splits use $N_{\mathrm{fit}} = 5{,}000$ scenes in $D_{\max} = 1{,}536$; while strict orthogonal GPA shows zero leakage on the \texttt{Shuffled} null, larger fit splits would tighten deep-tail estimates and allow cleaner comparison of weakly regularized linear maps.
+Second, our study focuses on paired image--caption datasets; testing whether richer multi-aspect text descriptions widen the Platonic Core—and exploring practical applications such as zero-training cross-encoder ensembling inside the core—are natural directions for future work.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% ============================================================================
+\clearpage
+\appendix
+
+\section{Full 12-Model Roster and Null-Control Specifications}
+\label{app:roster}
+
+Table~\ref{tab:roster} lists all 12 encoders evaluated across MS COCO 10k and PlanetScope 10k (6 symmetric GPA base models, 3 held-out real encoders marked $^*$, and 3 held-out null controls marked $(\mathrm{N})^*$).
+
+\begin{table}[h]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{2.7cm}p{3.6cm}p{3.6cm}p{4.3cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Image Tower (Arch / Dim)} & \textbf{Text Tower (Arch / Dim)} & \textbf{Pretraining / Control Role} \\
+\midrule
+\textbf{SigLIP2-SO400M} \texttt{So400M (I/T)} & ViT-SO400M/14 @ 384\,px (${\sim}400$M, 1152-d) & 27L Transformer, Gemma tok (${\sim}470$M, 1152-d) & WebLI (${\sim}10$B image--text pairs); GPA base~\citep{tschannen2025siglip2} \\
+\textbf{CLIP-L / RemoteCLIP} \texttt{(I/T)} & ViT-L/14 @ 224\,px (${\sim}304$M, 768-d) & 12L causal Transformer (${\sim}123$M, 768-d) & WIT (400M); RemoteCLIP adds 829k RS pairs; GPA base~\citep{radford2021clip,liu2024remoteclip} \\
+\textbf{DINOv2-Large} \texttt{DINOv2-L (I)} & ViT-L/14 (${\sim}304$M, 1024-d) & \emph{None (pure vision)} & LVD-142M self-supervised (0 text); GPA base~\citep{oquab2024dinov2} \\
+\textbf{E5-Large-v2} \texttt{E5-L (T)} & \emph{None (pure text)} & BERT-Large 24L (${\sim}335$M, 1024-d) & CCPairs ${\sim}270$M + 1M sup.\ (0 images); GPA base~\citep{wang2022e5} \\
+\textbf{EmbeddingGemma 2} \texttt{EG2 (I/T)}$^*$ & Gemma 4 vision (${\sim}170$M, 768-d MRL) & Gemma 4 bidir.\ (${\sim}270$M, 768-d MRL) & Multimodal (text/image/code/audio); held-out \texttt{GPA-ADD}~\citep{deepmind2026eg2} \\
+\textbf{ConvNeXt-Large} \texttt{ConvNeXt-L (I)}$^*$ & Pure CNN, no attn (${\sim}198$M, 1536-d) & \emph{None (pure vision)} & ImageNet-22k $\to$ 1k (0 text); held-out \texttt{GPA-ADD}~\citep{liu2022convnext} \\
+\midrule
+\textbf{RandViT-L} \texttt{(N)}$^*$ & Random-init ViT-L/14 (1024-d) & \emph{None} & Zero pretraining (true image pairing; untrained inductive bias) \\
+\textbf{Raw 16$\times$16 RGB} \texttt{(N)}$^*$ & Flattened $16{\times}16{\times}3$ pixels (768-d, L2-norm) & \emph{None} & No neural network (coarse color/brightness layout only) \\
+\textbf{Shuffled So400M} \texttt{(N)}$^*$ & \texttt{So400M (I)} with rows permuted (1152-d) & \emph{None} & Exact real spectrum, destroyed scene pairing (chance floor ${\approx}0$) \\
+\bottomrule
+\end{tabular}
+\caption{Complete 12-model evaluation roster. Models marked $^*$ are held out of the 6-model GPA consensus and projected via a single rigid rotation (\texttt{GPA-ADD}).}
+\label{tab:roster}
+\end{table}
+
+\section{PlanetScope 10k Showcase, Effective Dimensionality, and RBO}
+\label{app:ps}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../assets/06_fig1b_planetscope_6models.png}
+  \caption{\textbf{PlanetScope 10k 6-model showcase (15 pairs):} $10{\times}10$ held-out median cosine similarity on strictly uncontaminated 2026 3\,m/pixel satellite imagery and captions, showing a narrower cross-modal core ($0{:}16\text{--}32$) and the same sharp contrast against the untrained \texttt{RandViT-L} null.}
+  \label{fig:ps_6models}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.88\textwidth]{../assets/08_table1_participation_ratio.png}
+  \caption{\textbf{Participation Ratio ($\PR$)} across all 12 encoders and the 6-model GPA consensus $U$ on MS COCO 10k vs.\ PlanetScope 10k. MS COCO's consensus is ${\approx}5\times$ wider ($57.9$ vs.\ $11.7$).}
+  \label{fig:pr_table}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../assets/11_fig2c_rbo_planetscope.png}
+  \caption{\textbf{PlanetScope 10k local neighborhood agreement:} $10{\times}10$ pairwise $\RBO_{0.95}$ (top-100, $N = 5{,}000$ held-out), mirroring MS COCO (Figure~\ref{fig:rbo_coco}).}
+  \label{fig:rbo_ps}
+\end{figure}
+
+\section{Robustness to Controlled Non-Uniform Stretching (\texorpdfstring{$\alpha$}{alpha}-Procrustes)}
+\label{app:robustness}
+
+To verify that the Core--Shell decomposition is not an artifact of restricting GPA to a single scalar scale per encoder ($\alpha = 1.0$), we applied Williams et al.'s~\citep{williams2021generalized} $\alpha$-Procrustes partial whitening at $\alpha = 0.5$ with each encoder's per-axis stretch ratio hard-capped at $5\times$ (fit strictly on the $5{,}000$-scene fit split) prior to 6-model GPA.
+Figure~\ref{fig:alpha_curves} overlays the resulting equal 4-d Core, Shell, and Noise curves directly against rigid $\alpha = 1.0$ GPA on both domains: moderate stretching modestly widens the Core crossover (${\approx}76 \to 88$ on MS COCO; ${\approx}22 \to 28$ on PlanetScope) while leaving the high-dimensional Modality-Private Shell ($64{:}512$) virtually unchanged.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{../assets/fig_core_shell_alpha0p5_cap5x_vs_rigid.png}
+  \caption{\textbf{Controlled non-uniform stretching ($\alpha = 0.5$, stretch capped $\le 5\times$, solid) vs.\ strict rigid GPA ($\alpha = 1.0$, dashed)} across 128 equal 4-d intervals on MS COCO 10k and PlanetScope 10k ($N = 5{,}000$ held-out).}
+  \label{fig:alpha_curves}
+\end{figure}
+
+\end{document}
