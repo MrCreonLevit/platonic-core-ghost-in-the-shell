@@ -76,13 +76,13 @@
 
 <p>We ran the exact same symmetric GPA protocol (5,000 fit scenes / 5,000 held-out eval scenes) on two complementary datasets:</p>
 <ul>
-  <li><strong>PlanetScope 10k</strong> (proprietary 3 m satellite imagery + fresh 2026 captions): strictly uncontaminated — none of these image–caption pairs exist in any model's pretraining set.</li>
+  <li><strong>PlanetScope 10k</strong> (proprietary 3 m/pixel satellite imagery + captions, from 2026): strictly uncontaminated — none of these image–caption pairs exist in any model's pretraining set.</li>
   <li><strong>MS COCO 10k</strong> (Karpathy val fit / test eval): natural photography — rules out the objection that alignment is an artifact of homogeneous satellite imagery.</li>
 </ul>
 
 <figure>
   <img src="assets/03_fig0_planetscope_samples.png" />
-  <figcaption>Figure 0. Sample PlanetScope 3 m satellite chips &amp; 2026 captions.</figcaption>
+  <figcaption>Figure 0. Sample PlanetScope 3 m/pixel satellite chips &amp; 2026 captions.</figcaption>
 </figure>
 
 <p>Our symmetric 6-model GPA base pairs three vision encoders (<code>SigLIP2-So400M</code>, <code>CLIP-L / RemoteCLIP</code>, <code>DINOv2-L</code>) with three text encoders (<code>SigLIP2-So400M</code>, <code>CLIP-L / RemoteCLIP</code>, <code>E5-Large-v2</code>). Six held-out models (marked <code>*</code>) are projected strictly out-of-sample via <a href="https://engineering.purdue.edu/~bethel/schonemann_orth_proc.pdf">orthogonal Procrustes</a> (<code>GPA-ADD</code>): <code>EmbeddingGemma-2</code> (image and text), pure CNN <code>ConvNeXt-Large</code>, and three null controls (<code>Shuffled</code>, <code>Raw 16×16</code>, and untrained <code>RandViT-L</code>). See <a href="#appendix-models">the Appendix</a> for full architecture specs and null-control definitions.</p>
@@ -109,7 +109,7 @@
 
 <figure>
   <img src="assets/06_fig1b_planetscope_6models.png" />
-  <figcaption>Figure 1b. PlanetScope 10k (3 m satellite imagery) — the exact same 6-model showcase on strictly uncontaminated 2026 chips and captions. Notice the narrower cross-modal core (<code>0:16–32</code>) and the same sharp contrast against the untrained null.</figcaption>
+  <figcaption>Figure 1b. PlanetScope 10k (3 m/pixel satellite imagery) — the exact same 6-model showcase on strictly uncontaminated 2026 chips and captions. Notice the narrower cross-modal core (<code>0:16–32</code>) and the same sharp contrast against the untrained null.</figcaption>
 </figure>
 
 <p>Overlaying MS COCO (solid) and PlanetScope (dashed) across 128 four-dimension intervals (<code>0:4 … 508:512</code>) reveals the exact same coarse-to-fine decay across all four metrics — with an even wider semantic core and cleaner separation from null controls on natural images:</p>
