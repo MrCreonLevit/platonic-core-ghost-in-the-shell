@@ -58,7 +58,7 @@
 
 <p>Imagine three different AI models — a Vision Transformer, a CNN, and a pure text encoder — embedding the exact same scenes. Each model's point cloud is roughly spherical, sitting in its own coordinate frame with its own shift, scale, and rotation.</p>
 
-<p>Connect each scene to its twin in the other models with a tiny elastic spring. Strict GPA does three things:</p>
+<p>Connect each scene to its twins in the other models with elastic springs. Strict GPA does three things:</p>
 <ol>
   <li><strong>Center</strong> each cloud at the origin (<code>x − μ</code>).</li>
   <li><strong>Scale</strong> each cloud by a single global scalar so every cloud has the same <strong>root-mean-square (RMS) spread</strong> from the origin (unit total variance) — preserving its exact shape.</li>
