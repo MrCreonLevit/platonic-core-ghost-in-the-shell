@@ -26,11 +26,11 @@
 Multi-Scale Rigid Alignment Across Vision and Language Encoders}}
 
 \author{
-  M.\ Creon Levit \\
-  Planet Labs PBC (AI Research Team)
+  M.\ Creon Levit \\[0.2em]
+  {\footnotesize Planet Labs PBC (AI Research Team)}
 }
 
-\date{December 2026\vspace{-1.2em}}
+\date{\vspace{-1.1em}{\footnotesize December 2026}\vspace{-1.2em}}
 
 \begin{document}
 \maketitle
@@ -41,8 +41,8 @@ Multi-Scale Rigid Alignment Across Vision and Language Encoders}}
     \includegraphics[width=0.84\textwidth]{../assets/01_hero_teaser.png}
     \vspace{-0.5em}
     \captionof{figure}{\textbf{The Platonic Core and the Modality-Private Shell on MS COCO 10k ($N = 5{,}000$ held-out).}
-    \textbf{Panel A (left):} Cross-modal alignment $\CosC(r,c)$, averaged across all nine vision--text pairs of our symmetric 6-model strict GPA base. Alignment is bright in low dimensions ($0{:}32$) and fades away at higher dimensions.
-    \textbf{Panel B (right):} Modality-private shell excess $\CosW(r,c) - \CosC(r,c)$ on the exact same global alignment, metric, and linear color scale $[0, 0.90]$. The shell is dark inside the core ($0{:}16$) and peaks across $32{:}256$.
+    \textbf{Panel A (left):} Cross-modal alignment $\CosC(r,c)$, averaged across all nine vision--text pairs of our symmetric 6-model strict Generalized Procrustes Analysis (GPA) base. Alignment is bright in low dimensions ($0{:}32$) and fades away at higher dimensions.
+    \textbf{Panel B (right):} Modality-private shell excess $\CosW(r,c) - \CosC(r,c)$ using the exact same global alignment, metric, and color scale. The shell is dark inside the core ($0{:}16$) and peaks across $32{:}256$.
     Diagonal entries use the single global GPA rotation directly with zero per-interval refitting; off-diagonal entries use fit-split orthogonal Procrustes to bridge unequal interval widths.}
     \label{fig:hero}
   \end{minipage}
@@ -53,7 +53,7 @@ Multi-Scale Rigid Alignment Across Vision and Language Encoders}}
 Studies of the Platonic Representation Hypothesis (PRH) typically summarize alignment as a single scalar or rely on non-rigid maps (ridge regression, whitening, CCA, or learned projections) that distort internal geometry and inflate similarity even for untrained networks.
 We instead ask a multi-scale question under the strictest meaningful transformation group, $\Sim(n)$ (per-encoder centering, a single scalar scale per encoder, and rigid orthogonal rotation): \emph{across how many dimensions do independent encoders align, and what resides in the rest?}
 
-Using Generalized Procrustes Analysis (GPA) to place six base encoders (three vision, three text) into one variance-ordered orthogonal frame—and projecting six held-out and null-control encoders via single out-of-sample rigid rotations—we evaluate 12 encoders across natural photography (MS COCO 10k) and uncontaminated 2026 satellite imagery (PlanetScope 10k).
+Using Generalized Procrustes Analysis (GPA) to place six base encoders (three vision, three text) into one variance-ordered orthogonal frame—and projecting six held-out and null-control encoders via single out-of-sample rigid rotations—we evaluate 12 encoders across natural photography (MS COCO 10k) and proprietary, never-pretrained 2026 satellite imagery (PlanetScope 10k).
 
 Slicing the shared frame into orthogonal intervals exposes a sharp two-regime anatomy: a compact \textbf{Platonic Core} where vision and language models converge and cross-modal retrieval saturates, surrounded by a high-dimensional \textbf{Modality-Private Shell} where cross-modal alignment fades away while within-modality encoders continue to share fine-scale global and local neighborhood structure out to 256--512 dimensions.
 An exact three-way Procrustes ANOVA over equal 4-dimensional intervals places the Core--Shell crossover near dimension ${\approx}76$ on MS COCO and ${\approx}22$ on PlanetScope, remaining qualitatively invariant under controlled non-uniform stretching ($\alpha$-Procrustes).
@@ -66,13 +66,13 @@ An exact three-way Procrustes ANOVA over equal 4-dimensional intervals places th
 A growing body of work following the Platonic Representation Hypothesis (PRH)~\citep{huh2024platonic,hazy2026platoskey,divergent2026platosimprint,multiway2026} argues that neural networks trained independently on different architectures, objectives, and modalities converge toward similar geometric representations of the world.
 
 Yet two methodological habits obscure what that convergence actually looks like.
-First, representational similarity is usually collapsed into a single scalar over an entire $768$- to $1{,}536$-dimensional vector, hiding whether models agree across all dimensions or only inside a low-dimensional subspace.
+First, representational similarity is usually collapsed into a single scalar over an entire $768$- (or much-higher-) dimensional vector, hiding whether models agree across all dimensions or only inside a low-dimensional subspace.
 Second, many alignment protocols allow non-rigid linear or nonlinear maps—whitening, canonical correlation analysis (CCA), ridge regression, or learned projections—that rescale arbitrary directions, breaking internal distances and manufacturing substantial apparent similarity even for untrained random-weight networks.
 
 In this paper, we measure representational convergence across \emph{scale} (orthogonal dimension intervals) while restricting every encoder strictly to the similarity group $\Sim(n)$: a translation, a single scalar scale per encoder, and an orthogonal rotation (or reflection).
-Inspired by \citet{multiway2026}, we use Generalized Procrustes Analysis (GPA)~\citep{gower1975generalized} to align a symmetric set of vision and language encoders into one shared coordinate frame ordered by descending consensus variance, then project held-out encoders—including a pure CNN, a held-out multimodal encoder, and three null controls—into that frozen frame via a single out-of-sample orthogonal Procrustes rotation~\citep{schonemann1966generalized}.
+Inspired by~\citep{multiway2026}, we use Generalized Procrustes Analysis (GPA)~\citep{gower1975generalized} to align a symmetric set of vision and language encoders into one shared coordinate frame ordered by descending consensus variance, then project held-out encoders—including a pure CNN, a held-out multimodal encoder, and three null controls—into that frozen frame via a single out-of-sample orthogonal Procrustes rotation~\citep{schonemann1966generalized}.
 
-Evaluating 12 encoders across two complementary domains—MS COCO 10k natural photography and strictly uncontaminated 2026 PlanetScope 3\,m/pixel satellite imagery—yields four main findings:
+Evaluating 12 encoders across two complementary domains—MS COCO 10k natural photography and proprietary, never-pretrained 2026 PlanetScope 3\,m/pixel satellite imagery—yields four main findings:
 \begin{enumerate}
   \item \textbf{A compact Platonic Core:} Independent vision and language models—including pure-vision DINOv2-L and pure-CNN ConvNeXt-L against pure-text encoders with zero paired multimodal training—lock onto a sharp, variance-ordered diagonal in leading dimensions ($0{:}64$ on MS COCO; $0{:}16$ on PlanetScope), achieving zero-refit held-out median cosines of $0.84\text{--}0.92$ in $0{:}4$.
   \item \textbf{A Modality-Private Shell (``Ghost in the Shell''):} Beyond the core, cross-modal alignment decays smoothly toward zero, yet independent encoders of the \emph{same} modality (vision--vision and text--text) retain strong global cosine and local neighborhood (Rank-Biased Overlap) agreement deep into dimensions $64\text{--}512$.
@@ -153,7 +153,7 @@ Throughout the paper, held-out models projected via \texttt{GPA-ADD} are marked 
 \subsection{Multi-Scale Dimension Intervals and Evaluation Metrics}
 \label{sec:metrics}
 
-Given aligned held-out embeddings $Z_m \in \R^{N_{\mathrm{eval}} \times D_{\max}}$, we partition dimensions into disjoint orthogonal intervals $I_b = [a_b, c_b)$—either 10 logarithmic intervals ($0{:}4, 4{:}8, 8{:}12, 12{:}16, 16{:}24, 24{:}32, 32{:}64, 64{:}128, 128{:}256, 256{:}512$) or 128 equal-width 4-dimensional intervals ($0{:}4, 4{:}8, \dots, 508{:}512$).
+Given aligned held-out embeddings $Z_m \in \R^{N_{\mathrm{eval}} \times D_{\max}}$, we partition dimensions into disjoint orthogonal intervals $I_b = [a_b, c_b)$—either 10 logarithmic intervals\footnote{($0{:}4, 4{:}8, 8{:}12, 12{:}16, 16{:}24, 24{:}32, 32{:}64, 64{:}128, 128{:}256, 256{:}512$)} or 128 equal-width 4-dimensional intervals ($0{:}4, 4{:}8, \dots, 508{:}512$).
 For each scene $i$ and interval $b$, let $\hat{z}_{m,i}^{(b)} = (Z_m)_{i, I_b} / \|(Z_m)_{i, I_b}\|_2$ be the unit-normalized slice.
 
 \paragraph{Pairwise and Group-Averaged Median Cosine Similarity.}
@@ -212,7 +212,7 @@ We cross-check all findings against:
 We run the exact same $5{,}000$-fit / $5{,}000$-eval protocol on two 10k image--caption datasets:
 \begin{itemize}
   \item \textbf{MS COCO 10k} (Karpathy validation fit / test evaluation): diverse natural photography, testing whether findings hold on standard multimodal benchmarks.
-  \item \textbf{PlanetScope 10k} (proprietary 3\,m/pixel satellite imagery paired with 2026 captions, split randomly $5{,}000 / 5{,}000$): strictly uncontaminated—none of these image--caption pairs appear in any evaluated model's pretraining corpus.
+  \item \textbf{PlanetScope 10k} (proprietary 3\,m/pixel satellite imagery paired with 2026 captions, split randomly $5{,}000 / 5{,}000$): strictly never-pretrained—none of these image--caption pairs appear in any evaluated model's pretraining corpus.
 \end{itemize}
 
 \paragraph{Symmetric 6-Model GPA Base and 6 Held-Out Encoders.}
@@ -423,7 +423,7 @@ Table~\ref{tab:roster} lists all 12 encoders evaluated across MS COCO 10k and Pl
 \begin{figure}[ht]
   \centering
   \includegraphics[width=0.92\textwidth]{../assets/06_fig1b_planetscope_6models.png}
-  \caption{\textbf{PlanetScope 10k 6-model showcase (15 pairs):} $10{\times}10$ held-out median cosine similarity on strictly uncontaminated 2026 3\,m/pixel satellite imagery and captions, showing a narrower cross-modal core ($0{:}16\text{--}32$) and the same sharp contrast against the untrained \texttt{RandViT-L} null.}
+  \caption{\textbf{PlanetScope 10k 6-model showcase (15 pairs):} $10{\times}10$ held-out median cosine similarity on proprietary, never-pretrained 2026 3\,m/pixel satellite imagery and captions, showing a narrower cross-modal core ($0{:}16\text{--}32$) and the same sharp contrast against the untrained \texttt{RandViT-L} null.}
   \label{fig:ps_6models}
 \end{figure}
 
