@@ -1,4 +1,4 @@
-# A Platonic Core and a Ghost in the Shell
+# Plato's Core (and Ghosts in the Shell)
 
 **Multi-Scale Rigid Alignment Across Vision and Language Encoders**
 M. Creon Levit — Planet Labs PBC (AI Research Team), December 2026
