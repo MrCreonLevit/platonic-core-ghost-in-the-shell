@@ -64,16 +64,16 @@
 
 <h2>1. The Geometry in 2D: Why Circular Clouds Produce an Elliptical Consensus</h2>
 
-<p>Imagine three different AI models embedding the same set of captioned images: a Vision Transformer and a CNN each embed the images, while a text encoder embeds the captions. Each model's point cloud is roughly spherical, sitting in its own coordinate frame with its own shift, scale, and rotation.</p>
+<p>Imagine three different AI models embedding the same set of captioned images (scenes): a Vision Transformer and a CNN each embed the images, while a text encoder embeds the captions. Each model's point cloud is roughly spherical, sitting in its own coordinate frame with its own shift, scale, and rotation.</p>
 
 <p>Connect each scene to its twins in the other models with elastic springs. Strict GPA does three things:</p>
 <ol>
   <li><strong>Center</strong> each cloud at the origin (<code>x − μ</code>).</li>
-  <li><strong>Scale</strong> each cloud by a single global scalar so every cloud has the same <strong>root-mean-square (RMS) spread</strong> from the origin (unit total variance) — preserving its exact shape.</li>
+  <li><strong>Scale</strong> each cloud by a single global scalar so every cloud has the same <strong>root-mean-square (RMS) spread</strong> from the origin.</li>
   <li><strong>Rotate</strong> each rigid cloud until the total energy stored in all the springs is minimized, then run <strong>one shared PCA rotation</strong> on the average cloud (the <em>consensus</em> <code>U</code>) and apply that exact same rotation to every model.</li>
 </ol>
 
-<p>Where models agree, their points sit close together and their averages (the consensus) span the full spread. Where models disagree, their points pull in opposite directions and average out near zero. The consensus emerges as an elongated ellipsoid — <strong>wide along universal shared axes, thin along model-specific residuals.</strong></p>
+<p>Where models agree, their points sit close together and their averages (the consensus) span the full spread. Where models disagree, their points pull in opposite directions and average out near zero. The consensus emerges as an elongated ellipsoid — <strong>wide along universal shared axes, thin along model-specific residual axes.</strong></p>
 
 <figure>
   <video controls playsinline preload="metadata" src="assets/02_video1_gpa_2d_explainer.mp4?v=6"></video>
