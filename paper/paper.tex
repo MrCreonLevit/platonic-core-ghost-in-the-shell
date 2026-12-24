@@ -379,6 +379,16 @@ The divergence between $\CosW$ and $\CosC$ is not merely a geometric ``modality 
 Rather, it reflects an underlying information asymmetry: a short caption specifies only a few dozen coarse semantic dimensions, whereas a high-resolution photograph or satellite chip carries hundreds of dimensions of fine visual detail (and conversely, captions carry lexical and syntactic nuance absent from pixels).
 Even under $5\times$ partial whitening ($\alpha = 0.5$), the deep cross-modal tail past dimension 64 barely moves.
 
+\paragraph{Relation to the Umwelt Representation Hypothesis.}
+In a recent critique of representational Universality, \citet{bosch2026umwelt} argue that strong readings of Universality---citing \citet{bansal2021revisiting}'s ``Anna Karenina scenario'' alongside \citet{huh2024platonic}, \citet{hosseini2024universality}, and \citet{chen2025universal}---imply a two-way binary in which shared dimensions capture true world structure while all unshared dimensions reflect idiosyncratic noise.
+As an alternative, they propose the \emph{Umwelt Representation Hypothesis} (URH): alignment emerges from overlapping ecological and informational constraints, so systematic differences across systems can be meaningful rather than noisy.
+Our three-way Procrustes ANOVA (Figure~\ref{fig:anova}) provides a direct quantitative test of this debate and shows that neither a pure two-way ``unshared = noise'' binary nor the absence of universal structure fits the data.
+Instead, variance separates cleanly into three components in one rigid $\Sim(n)$ basis:
+(i)~a genuine \textbf{Cross-Modal Core} ($\CosC$) whose dimensionality scales with the informational overlap between the two modalities (${\approx}76$ dims on MS COCO vs.\ ${\approx}22$ dims on narrower PlanetScope captions);
+(ii)~a substantial \textbf{Modality-Private Shell} ($\CosW - \CosC$, peaking at $+0.36$ on MS COCO and $+0.47$ on PlanetScope) that is unshared across modalities yet strongly reproducible across independent architectures within the same modality (e.g., self-supervised ViT \texttt{DINOv2-L} vs.\ supervised CNN \texttt{ConvNeXt-L})---precisely the systematic, Umwelt-specific structure predicted by URH rather than idiosyncratic error; and
+(iii)~a distinct \textbf{Encoder-Specific Residual} ($1 - \CosW$) capturing genuine model-level idiosyncrasies.
+While \citet{bosch2026umwelt}'s characterization of \citet{huh2024platonic} as treating all dissimilarity as noise is somewhat stronger than \citet{huh2024platonic}'s own caveat regarding modality-specific information, our spectral decomposition reconciles both viewpoints by measuring exactly where shared cross-Umwelt universality ends and reproducible within-Umwelt structure begins.
+
 \paragraph{Limitations and future work.}
 First, our fit splits use $N_{\mathrm{fit}} = 5{,}000$ scenes in $D_{\max} = 1{,}536$; while strict orthogonal GPA shows zero leakage on the \texttt{Shuffled} null, larger fit splits would tighten deep-tail estimates and allow cleaner comparison of weakly regularized linear maps.
 Second, our study focuses on paired image--caption datasets; testing whether richer multi-aspect text descriptions widen the Platonic Core—and exploring practical applications such as zero-training cross-encoder ensembling inside the core—are natural directions for future work.
