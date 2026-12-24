@@ -272,7 +272,7 @@ Critically, MS COCO's consensus Participation Ratio is nearly $5\times$ larger t
 
 Figure~\ref{fig:springs} directly plots the GPA objective's two competing terms across equal 4-d intervals: the consensus RMS spread $\sqrt{\mathbb{E}[U^2]}$ against the residual ``spring stretch'' RMS $\sqrt{\mathbb{E}[(Z_m - U)^2]}$.
 Inside the core, consensus spread exceeds spring stretch by ${\approx}2.8\times$ as all six encoders agree tightly.
-The two curves cross near dimension ${\approx}92$ on MS COCO and ${\approx}34$ on PlanetScope; beyond that boundary, residual disagreement dominates and the consensus collapses toward the $1/\sqrt{M-1} = 1/\sqrt{5} \approx 0.45$ random-direction cancellation limit.
+Because total per-band energy decomposes additively as $\mathbb{E}[Z_m^2] = \mathbb{E}[U^2] + \mathbb{E}[(Z_m - U)^2]$, the crossing point near dimension ${\approx}92$ on MS COCO and ${\approx}34$ on PlanetScope marks the exact 50/50 boundary between shared consensus energy and residual disagreement; beyond that boundary, spring stretch dominates and the consensus collapses toward the $1/\sqrt{M-1} = 1/\sqrt{5} \approx 0.45$ random-direction cancellation limit.
 
 \subsection{Local Neighborhood Structure (RBO) and the Ghost in the Shell}
 \label{sec:rbo}
